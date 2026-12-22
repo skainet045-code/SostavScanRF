@@ -130,8 +130,8 @@ class IngredientMatcherTest {
     }
 
     @Test fun recognizesECodeSplitAcrossOcrLines() {
-        assertEquals("e621", matcher.findMatches("усилитель вкуса E\\n621", ControlProfile()).single().additive.id)
-        assertEquals("e621", matcher.findMatches("усилитель вкуса Е-\\n621", ControlProfile()).single().additive.id)
+        assertEquals("e621", matcher.findMatches("усилитель вкуса E\n621", ControlProfile()).single().additive.id)
+        assertEquals("e621", matcher.findMatches("усилитель вкуса Е-\n621", ControlProfile()).single().additive.id)
     }
 
     @Test fun doesNotMatchLongerNumbersAsECode() {
