@@ -91,6 +91,13 @@ class IngredientMatcherTest {
         assertEquals("e250", matcher.findMatches("содержит нитрит\nнатрия", ControlProfile()).single().additive.id)
     }
 
+    @Test fun joinsWordsHyphenatedAtPrintedLineEnd() {
+        assertEquals(
+            "e621",
+            matcher.findMatches("Содержит глута-\\nмат натрия", ControlProfile()).single().additive.id
+        )
+    }
+
     @Test fun fuzzyMultiWordAliasMustStayAdjacentAndInOrder() {
         val separated = matcher.findMatches("натрия, ароматизатор, нитрит", ControlProfile())
         assertTrue(separated.none { it.additive.id == "e250" })
