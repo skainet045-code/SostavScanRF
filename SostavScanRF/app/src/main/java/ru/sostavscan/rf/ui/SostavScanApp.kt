@@ -346,10 +346,7 @@ private fun ScannerTab(
 
     val galleryPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
-            runCatching {
-                val bitmap = context.contentResolver.openInputStream(uri)?.use { stream -> BitmapFactory.decodeStream(stream) }
-                bitmap
-            }.getOrNull()?.let { bitmap ->
+            runCatching { decodeLabelBitmap(context, uri) }.getOrNull()?.let { bitmap ->
                 frozenBitmap = bitmap
                 isFrozen = true
                 scanSaved = false
@@ -559,6 +556,28 @@ private fun ScannerTab(
         }
         Spacer(Modifier.height(8.dp))
     }
+}
+
+
+/**
+ * Decode label photos at a bounded resolution. Full camera-roll images can be
+ * 8K+ and otherwise allocate hundreds of megabytes before OCR even starts.
+ */
+private fun decodeLabelBitmap(context: android.content.Context, uri: android.net.Uri): Bitmap? {
+    val resolver = context.contentResolver
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+    val maxDimension = 2048
+    var sampleSize = 1
+    while (bounds.outWidth / sampleSize > maxDimension ||
+        bounds.outHeight / sampleSize > maxDimension
+    ) {
+        sampleSize *= 2
+    }
+    val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+    return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
 }
 
 @Composable
