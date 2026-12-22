@@ -170,7 +170,7 @@ fun CameraScanner(
     }
 }
 
-@OptIn(ExperimentalGetImage::class)
+@ExperimentalGetImage
 private fun processFrame(
     proxy: ImageProxy,
     recognizer: com.google.mlkit.vision.text.TextRecognizer,
