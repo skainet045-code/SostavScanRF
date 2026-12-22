@@ -72,11 +72,14 @@ fun CameraScanner(
     val paused = remember { AtomicBoolean(isFrozen) }
     var previewView by remember { mutableStateOf<PreviewView?>(null) }
     val cameraProviderRef = remember { AtomicReference<ProcessCameraProvider?>(null) }
+    val disposed = remember { AtomicBoolean(false) }
 
     LaunchedEffect(isFrozen) { paused.set(isFrozen) }
 
     DisposableEffect(Unit) {
+        disposed.set(false)
         onDispose {
+            disposed.set(true)
             runCatching { cameraProviderRef.get()?.unbindAll() }
             runCatching { recognizer.close() }
             runCatching { russianOcr.close() }
@@ -113,7 +116,9 @@ fun CameraScanner(
                 val view = previewView ?: return@LaunchedEffect
                 val providerFuture = ProcessCameraProvider.getInstance(context)
                 providerFuture.addListener({
+                    if (disposed.get()) return@addListener
                     runCatching {
+                        if (disposed.get()) return@runCatching
                         val provider = providerFuture.get()
                         cameraProviderRef.set(provider)
                         provider.unbindAll()
@@ -123,7 +128,7 @@ fun CameraScanner(
                             .build()
                         var lastFrameAt = 0L
                         analysis.setAnalyzer(executor) { proxy ->
-                            if (paused.get()) {
+                            if (disposed.get() || paused.get()) {
                                 proxy.close()
                             } else {
                                 val now = SystemClock.elapsedRealtime()
@@ -140,13 +145,17 @@ fun CameraScanner(
                                 }
                             }
                         }
+                        if (disposed.get()) {
+                            provider.unbindAll()
+                            return@runCatching
+                        }
                         val camera = provider.bindToLifecycle(
                             lifecycleOwner,
                             CameraSelector.DEFAULT_BACK_CAMERA,
                             preview,
                             analysis
                         )
-                        onCameraReady(camera)
+                        if (!disposed.get()) onCameraReady(camera) else provider.unbindAll()
                     }
                 }, ContextCompat.getMainExecutor(context))
             }
