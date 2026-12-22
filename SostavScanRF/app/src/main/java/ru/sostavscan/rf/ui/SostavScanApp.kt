@@ -311,6 +311,9 @@ private fun ScannerTab(
     var editingText by remember { mutableStateOf("") }
     var showTextEditor by remember { mutableStateOf(false) }
     var scanSaved by remember { mutableStateOf(false) }
+    LaunchedEffect(profile) {
+        if (rawTextForHistory.isNotBlank()) scanSaved = false
+    }
     val recognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     val russianOcr = remember(context) { OfflineRussianOcr(context) }
     val galleryOcrExecutor = remember { java.util.concurrent.Executors.newSingleThreadExecutor() }
