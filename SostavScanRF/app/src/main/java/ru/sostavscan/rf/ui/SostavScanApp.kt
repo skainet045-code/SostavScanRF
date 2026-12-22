@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -336,7 +338,7 @@ private fun ScannerTab(
                 showTextEditor = false
                 val input = InputImage.fromBitmap(bitmap, 0)
                 galleryOcrExecutor.execute {
-                    val russianText = russianOcr.recognize(bitmap)
+                    val russianText = runCatching { russianOcr.recognize(bitmap) }.getOrDefault("")
                     recognizer.process(input)
                     .addOnSuccessListener { result ->
                         val fullText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\n")
@@ -365,13 +367,26 @@ private fun ScannerTab(
                         scanSaved = false
                         onScan(fullText, allFound)
                     }
+                    .addOnFailureListener {
+                        // Keep the offline Russian OCR result usable if ML Kit fails.
+                        if (russianText.isNotBlank()) {
+                            val fallbackMatches = IngredientMatcher(additives).findMatches(russianText, profile)
+                                .map { FoundIngredient(it, null) }
+                            rawTextForHistory = russianText
+                            editingText = russianText
+                            scanSaved = false
+                            onScan(russianText, fallbackMatches)
+                        }
+                    }
                 }
             }
         }
     }
 
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
+    ) {
         val violations = found.filter { it.match.profileConflict }
         if (violations.isNotEmpty()) {
             Surface(color = Color(0xFF471B20), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
@@ -381,7 +396,7 @@ private fun ScannerTab(
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().weight(1f).background(Color(0xFF11161B), RoundedCornerShape(22.dp))) {
+        Box(Modifier.fillMaxWidth().height(360.dp).background(Color(0xFF11161B), RoundedCornerShape(22.dp))) {
             if (hasCameraPermission) {
                 CameraScanner(
                     hasPermission = true,
