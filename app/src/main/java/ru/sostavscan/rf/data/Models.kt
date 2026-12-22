@@ -14,7 +14,8 @@ data class Additive(
     val isHalal: Boolean,
     val isVegan: Boolean,
     val hasSugar: Boolean,
-    val isAllergen: Boolean
+    val isAllergen: Boolean,
+    val isHaram: Boolean = false
 )
 
 data class ControlProfile(
