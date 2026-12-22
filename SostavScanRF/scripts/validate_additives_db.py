@@ -22,7 +22,7 @@ seen_codes = set()
 required_text = ("id", "name", "category", "description", "purpose")
 boolean_fields = ("kidsSafe", "isHalal", "isVegan", "hasSugar", "isAllergen")
 valid_hazards = {"LOW", "MEDIUM", "HIGH", "UNKNOWN"}
-code_pattern = re.compile(r"^E\\d{3,4}[A-Z]?$", re.IGNORECASE)
+code_pattern = re.compile(r"^E\d{3,4}[A-Z]?$", re.IGNORECASE)
 
 for index, item in enumerate(records):
     where = f"record[{index}]"
