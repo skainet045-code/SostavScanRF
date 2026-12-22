@@ -37,7 +37,8 @@ class IngredientMatcherTest {
     @Test fun kidsProfileDoesNotFlagOrdinaryMediumAdditivesWithoutChildWarning() {
         val found = matcher.findMatches("E621", ControlProfile(kidsControl = true)).single()
         assertEquals(MatchStatus.CAUTION, found.status)
-        assertTrue(found.reason == null)
+        assertEquals(null, found.warning)
+        assertTrue(found.reason!!.contains("осторожности"))
     }
 
     @Test fun nitriteIsNotMistakenForMandatoryChildLabelWarning() {
