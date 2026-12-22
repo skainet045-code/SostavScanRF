@@ -30,7 +30,8 @@ data class IngredientMatch(
     val additive: Additive,
     val status: MatchStatus,
     val reason: String? = null,
-    val warning: String? = null
+    val warning: String? = null,
+    val profileConflict: Boolean = false
 )
 
 data class NormalizedBox(
