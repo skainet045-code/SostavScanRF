@@ -49,6 +49,8 @@ import ru.sostavscan.rf.data.IngredientMatcher
 import ru.sostavscan.rf.data.MatchStatus
 import ru.sostavscan.rf.data.NormalizedBox
 import ru.sostavscan.rf.ocr.OfflineRussianOcr
+import ru.sostavscan.rf.ocr.extractLatinECodeText
+import ru.sostavscan.rf.ocr.mergeOcrText
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -218,7 +220,7 @@ private fun processFrame(
         return
     }
     task.addOnSuccessListener { result ->
-        val rawText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\n")
+        val rawText = mergeOcrText(russianText, result.text)
         val mlKitFound = buildFound(result.textBlocks.flatMap { it.lines }, width, height, matcher, profile)
         // Run a second pass over the complete OCR text: ingredient names can
         // wrap across physical label lines and must not disappear at line boundaries.
@@ -289,7 +291,7 @@ internal fun buildFound(
     if (width <= 0 || height <= 0) return emptyList()
     return lines.flatMap { line ->
         val bounds: Rect? = line.boundingBox
-        matcher.findMatches(line.text, profile).map { match ->
+        matcher.findMatches(extractLatinECodeText(line.text), profile).map { match ->
             val normalized = bounds?.let {
                 NormalizedBox(
                     left = (it.left.toFloat() / width).coerceIn(0f, 1f),
