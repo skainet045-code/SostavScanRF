@@ -52,5 +52,7 @@ data class ScanHistoryEntry(
     val rawText: String,
     val matchedNames: List<String>,
     val verdict: String,
-    val listType: String? = null
+    val listType: String? = null,
+    val matchedDetails: List<String> = emptyList(),
+    val profileSummary: String = ""
 )
