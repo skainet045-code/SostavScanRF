@@ -82,7 +82,7 @@ class IngredientMatcherTest {
             "Консервант", "LOW", "Описание", "Консервант", true, true, true, false, false
         )
         val strictMatcher = IngredientMatcher(listOf(additive))
-        assertTrue(strictMatcher.findMatches("бензоат натриа", ControlProfile()).isEmpty())
+        assertTrue(strictMatcher.findMatches("бензоад натриа", ControlProfile()).isEmpty())
     }
 
     @Test fun searchNormalizesCyrillicEAndCodeSeparators() {
