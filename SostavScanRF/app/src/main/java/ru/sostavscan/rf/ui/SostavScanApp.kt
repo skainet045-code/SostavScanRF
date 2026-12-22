@@ -189,9 +189,16 @@ fun SostavScanApp() {
                 MainTab.HISTORY -> HistoryTab(
                     history = history,
                     onDelete = { id -> history = history.filterNot { it.id == id }; storage.saveHistory(history) },
+                    onClear = { history = emptyList(); storage.saveHistory(history) },
                     onList = { id, type ->
                         history = history.map { if (it.id == id) it.copy(listType = type) else it }
                         storage.saveHistory(history)
+                    },
+                    onRepeat = { entry ->
+                        rawText = entry.rawText
+                        found = matcher.findMatches(entry.rawText, profile).map { FoundIngredient(it, null) }
+                        selectedTab = MainTab.SCAN
+                        showResults = true
                     }
                 )
                 MainTab.FILTERS -> FiltersTab(profile, ::updateProfile)
@@ -417,36 +424,124 @@ private fun DirectoryTab(additives: List<Additive>, matcher: IngredientMatcher, 
 }
 
 @Composable
-private fun HistoryTab(history: List<ScanHistoryEntry>, onDelete: (Long) -> Unit, onList: (Long, String) -> Unit) {
+private fun HistoryTab(
+    history: List<ScanHistoryEntry>,
+    onDelete: (Long) -> Unit,
+    onClear: () -> Unit,
+    onList: (Long, String) -> Unit,
+    onRepeat: (ScanHistoryEntry) -> Unit
+) {
+    var query by remember { mutableStateOf("") }
+    var selectedEntry by remember { mutableStateOf<ScanHistoryEntry?>(null) }
+    var confirmClear by remember { mutableStateOf(false) }
+    val filtered = remember(history, query) {
+        if (query.isBlank()) history else history.filter { entry ->
+            entry.rawText.contains(query, ignoreCase = true) ||
+                entry.verdict.contains(query, ignoreCase = true) ||
+                entry.matchedNames.any { it.contains(query, ignoreCase = true) }
+        }
+    }
+
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Text("История сканирований", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("Хранится только на этом устройстве", color = Color(0xFFA8B2BC))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("История сканирований", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("${history.size} из 100 · хранится на устройстве", color = Color(0xFFA8B2BC))
+            }
+            if (history.isNotEmpty()) {
+                TextButton(onClick = { confirmClear = true }) { Text("Очистить") }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("Поиск по составу и найденным добавкам") },
+            singleLine = true
+        )
         Spacer(Modifier.height(12.dp))
         if (history.isEmpty()) {
             EmptyState("Здесь появятся ваши сканирования", "Наведите камеру на состав или выберите фото из галереи.")
+        } else if (filtered.isEmpty()) {
+            EmptyState("Ничего не найдено", "Измените запрос поиска.")
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                items(history, key = { it.id }) { entry ->
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B))) {
+                items(filtered, key = { it.id }) { entry ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth().clickable { selectedEntry = entry },
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B))
+                    ) {
                         Column(Modifier.padding(13.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(entry.verdict, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                Text(SimpleDateFormat("dd.MM.yy HH:mm", Locale.getDefault()).format(Date(entry.scannedAt)), color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall)
+                                Text(
+                                    SimpleDateFormat("dd.MM.yy HH:mm", Locale.getDefault()).format(Date(entry.scannedAt)),
+                                    color = Color(0xFF8F9AA4),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
                             }
-                            if (entry.matchedNames.isNotEmpty()) Text(entry.matchedNames.joinToString(" · "), color = Color(0xFFFFB300), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            if (entry.matchedNames.isNotEmpty()) {
+                                Text(entry.matchedNames.joinToString(" · "), color = Color(0xFFFFB300), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
                             Text(entry.rawText, color = Color(0xFF8F9AA4), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 TextButton(onClick = { onList(entry.id, "white") }) { Text("Можно брать", color = Color(0xFF00E676)) }
                                 TextButton(onClick = { onList(entry.id, "black") }) { Text("Не брать", color = Color(0xFFFF5252)) }
                                 Spacer(Modifier.weight(1f))
                                 TextButton(onClick = { onDelete(entry.id) }) { Text("Удалить") }
                             }
-                            entry.listType?.let { Text(if (it == "white") "В белом списке" else "В чёрном списке", color = Color(0xFF00E676), style = MaterialTheme.typography.labelSmall) }
+                            entry.listType?.let {
+                                Text(if (it == "white") "В белом списке" else "В чёрном списке", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall)
+                            }
+                            Text("Нажмите, чтобы открыть подробности", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
             }
         }
+    }
+
+    selectedEntry?.let { entry ->
+        AlertDialog(
+            onDismissRequest = { selectedEntry = null },
+            containerColor = Color(0xFF151B21),
+            title = { Text("Проверка от " + SimpleDateFormat("dd.MM.yy HH:mm", Locale.getDefault()).format(Date(entry.scannedAt))) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text(entry.verdict, fontWeight = FontWeight.Bold)
+                    if (entry.matchedNames.isNotEmpty()) {
+                        Text("Найденные компоненты", fontWeight = FontWeight.SemiBold)
+                        Text(entry.matchedNames.joinToString("\n"))
+                    } else {
+                        Text("Совпадений в локальном справочнике не найдено.")
+                    }
+                    Text("Распознанный текст", fontWeight = FontWeight.SemiBold)
+                    Text(entry.rawText.ifBlank { "Текст не сохранён." }, color = Color(0xFFB8C2CB))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { onRepeat(entry); selectedEntry = null }) { Text("Проверить снова") }
+            },
+            dismissButton = {
+                TextButton(onClick = { selectedEntry = null }) { Text("Закрыть") }
+            }
+        )
+    }
+
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            containerColor = Color(0xFF151B21),
+            title = { Text("Очистить историю?") },
+            text = { Text("Все сохранённые проверки будут удалены с этого устройства.") },
+            confirmButton = {
+                TextButton(onClick = { onClear(); confirmClear = false }) { Text("Очистить") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) { Text("Отмена") }
+            }
+        )
     }
 }
 
