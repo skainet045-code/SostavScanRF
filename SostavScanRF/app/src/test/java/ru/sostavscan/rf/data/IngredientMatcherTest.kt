@@ -94,7 +94,7 @@ class IngredientMatcherTest {
     @Test fun joinsWordsHyphenatedAtPrintedLineEnd() {
         assertEquals(
             "e621",
-            matcher.findMatches("Содержит глута-\\nмат натрия", ControlProfile()).single().additive.id
+            matcher.findMatches("Содержит глута-\nмат натрия", ControlProfile()).single().additive.id
         )
     }
 
