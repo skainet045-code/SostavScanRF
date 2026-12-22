@@ -281,9 +281,10 @@ private fun ScannerTab(
                     recognizer.process(input)
                     .addOnSuccessListener { result ->
                         val fullText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\n")
+                        val galleryMatcher = IngredientMatcher(additives)
                         val foundItems = result.textBlocks.flatMap { it.lines }.flatMap { line ->
                             val rect = line.boundingBox
-                            val matches = IngredientMatcher(additives).findMatches(line.text, profile)
+                            val matches = galleryMatcher.findMatches(line.text, profile)
                             matches.map { match ->
                                 val box = rect?.let {
                                     ru.sostavscan.rf.data.NormalizedBox(
@@ -296,11 +297,10 @@ private fun ScannerTab(
                                 FoundIngredient(match, box)
                             }
                         }.distinctBy { it.match.additive.id }
-                        val russianFound = russianText.lineSequence()
-                            .flatMap { IngredientMatcher(additives).findMatches(it, profile).asSequence() }
+                        // Whole-label pass catches ingredient names split across OCR lines.
+                        val wholeTextFound = galleryMatcher.findMatches(fullText, profile)
                             .map { FoundIngredient(it, null) }
-                            .toList()
-                        val allFound = (foundItems + russianFound).distinctBy { it.match.additive.id }
+                        val allFound = (foundItems + wholeTextFound).distinctBy { it.match.additive.id }
                         rawTextForHistory = fullText
                         onScan(fullText, allFound)
                         onPersist(fullText, allFound)
