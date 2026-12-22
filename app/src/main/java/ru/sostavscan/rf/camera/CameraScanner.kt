@@ -10,6 +10,7 @@ import java.io.ByteArrayOutputStream
 import android.os.SystemClock
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
@@ -169,6 +170,7 @@ fun CameraScanner(
     }
 }
 
+@OptIn(ExperimentalGetImage::class)
 private fun processFrame(
     proxy: ImageProxy,
     recognizer: com.google.mlkit.vision.text.TextRecognizer,
