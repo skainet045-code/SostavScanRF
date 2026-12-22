@@ -321,6 +321,14 @@ private fun ScannerTab(
     LaunchedEffect(profile) {
         if (rawTextForHistory.isNotBlank()) scanSaved = false
     }
+    LaunchedEffect(Unit) {
+        // Rebuild match overlays after process recreation or returning to the saved scanner tab.
+        if (rawTextForHistory.isNotBlank()) {
+            val restoredMatches = IngredientMatcher(additives).findMatches(rawTextForHistory, profile)
+                .map { FoundIngredient(it, null) }
+            onScan(rawTextForHistory, restoredMatches)
+        }
+    }
     val recognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     val russianOcr = remember(context) { OfflineRussianOcr(context) }
     val galleryOcrExecutor = remember { java.util.concurrent.Executors.newSingleThreadExecutor() }
