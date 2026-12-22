@@ -5,6 +5,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 class LocalStorage(context: Context) {
+    private companion object {
+        const val MAX_RAW_TEXT_LENGTH = 8_000
+    }
+
     private val prefs = context.getSharedPreferences("sostavscan_local", Context.MODE_PRIVATE)
 
     fun loadProfile() = ControlProfile(
