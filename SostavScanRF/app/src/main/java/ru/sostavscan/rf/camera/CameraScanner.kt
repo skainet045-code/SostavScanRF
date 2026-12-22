@@ -177,11 +177,12 @@ private fun processFrame(
         .addOnSuccessListener { result ->
             val rawText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\n")
             val mlKitFound = buildFound(result.textBlocks.flatMap { it.lines }, width, height, matcher, profile)
-            val russianFound = russianText.lineSequence()
-                .flatMap { matcher.findMatches(it, profile).asSequence() }
+            // Run a second pass over the complete OCR text: ingredient names can
+            // wrap across physical label lines and must not disappear at line boundaries.
+            val wholeTextFound = matcher.findMatches(rawText, profile)
                 .map { FoundIngredient(it, null) }
-                .toList()
-            onScan(rawText, (mlKitFound + russianFound).distinctBy { it.match.additive.id })
+            // Keep the first (usually geometry-backed ML Kit) match for each additive.
+            onScan(rawText, (mlKitFound + wholeTextFound).distinctBy { it.match.additive.id })
         }
         .addOnCompleteListener { proxy.close() }
 }
