@@ -15,7 +15,8 @@ class LocalStorage(context: Context) {
         kidsControl = prefs.getBoolean("kids", false),
         halalControl = prefs.getBoolean("halal", false),
         noAddedSugar = prefs.getBoolean("sugar", false),
-        allergenControl = prefs.getBoolean("allergens", false)
+        allergenControl = prefs.getBoolean("allergens", false),
+        veganControl = prefs.getBoolean("vegan", false)
     )
 
     fun saveProfile(profile: ControlProfile) {
@@ -24,6 +25,7 @@ class LocalStorage(context: Context) {
             .putBoolean("halal", profile.halalControl)
             .putBoolean("sugar", profile.noAddedSugar)
             .putBoolean("allergens", profile.allergenControl)
+            .putBoolean("vegan", profile.veganControl)
             .apply()
     }
 
