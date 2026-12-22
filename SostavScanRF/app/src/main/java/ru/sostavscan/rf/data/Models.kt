@@ -29,7 +29,8 @@ enum class MatchStatus { SAFE, CAUTION, AVOID }
 data class IngredientMatch(
     val additive: Additive,
     val status: MatchStatus,
-    val reason: String? = null
+    val reason: String? = null,
+    val warning: String? = null
 )
 
 data class NormalizedBox(
