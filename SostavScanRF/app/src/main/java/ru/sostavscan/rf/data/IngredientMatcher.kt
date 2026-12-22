@@ -59,7 +59,7 @@ class IngredientMatcher(private val additives: List<Additive>) {
 
     fun evaluate(additive: Additive, profile: ControlProfile): IngredientMatch {
         val kidsReason = if (profile.kidsControl && !additive.kidsSafe) {
-            "Есть отдельное предупреждение для детского рациона; учитывайте количество и частоту употребления"
+            "Для этого красителя предусмотрено специальное предупреждение на маркировке о возможном влиянии на активность и внимание детей"
         } else null
         val profileReason = when {
             profile.halalControl && !additive.isHalal -> "Происхождение не подтверждено как халяль"
