@@ -131,7 +131,12 @@ fun CameraScanner(
                                     proxy.close()
                                 } else {
                                     lastFrameAt = now
-                                    processFrame(proxy, recognizer, russianOcr, matcher, profile, onScan)
+                                    runCatching {
+                                        processFrame(proxy, recognizer, russianOcr, matcher, profile, onScan)
+                                    }.onFailure {
+                                        // Unexpected native/OCR exceptions must not exhaust CameraX's frame queue.
+                                        runCatching { proxy.close() }
+                                    }
                                 }
                             }
                         }
@@ -177,7 +182,17 @@ private fun processFrame(
     // A native OCR failure must never leave the ImageProxy open and stall CameraX.
     // Tesseract handles Cyrillic locally; ML Kit remains useful for Latin-script E-codes.
     val russianText = runCatching {
-        imageProxyToBitmap(proxy)?.let(russianOcr::recognize).orEmpty()
+        val bitmap = imageProxyToBitmap(proxy)
+        if (bitmap == null) {
+            ""
+        } else {
+            try {
+                russianOcr.recognize(bitmap)
+            } finally {
+                // A fresh frame bitmap is created for every OCR pass; release it immediately.
+                bitmap.recycle()
+            }
+        }
     }.getOrDefault("")
     val width = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.width else proxy.height
     val height = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.height else proxy.width
