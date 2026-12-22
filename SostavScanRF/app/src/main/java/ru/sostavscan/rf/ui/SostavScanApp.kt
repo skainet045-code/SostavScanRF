@@ -572,7 +572,7 @@ private fun FiltersTab(profile: ControlProfile, onChange: (ControlProfile) -> Un
         Text("Мои фильтры", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("Выберите, на что обращать внимание при сканировании.", color = Color(0xFFA8B2BC))
         Spacer(Modifier.height(16.dp))
-        FilterSwitch("Детский контроль", "Помечает добавки с kidsSafe = false.", profile.kidsControl) { onChange(profile.copy(kidsControl = it)) }
+        FilterSwitch("Детский контроль", "Показывает отдельные предупреждения для детского рациона; это не универсальный запрет.", profile.kidsControl) { onChange(profile.copy(kidsControl = it)) }
         FilterSwitch("Контроль Халяль", "Консервативная отметка для животного или неподтверждённого происхождения.", profile.halalControl) { onChange(profile.copy(halalControl = it)) }
         FilterSwitch("Без добавленного сахара", "Сахар, сиропы, фруктоза, декстроза и мальтодекстрин.", profile.noAddedSugar) { onChange(profile.copy(noAddedSugar = it)) }
         FilterSwitch("Аллергены", "Молоко, глютен, соя, орехи и другие основные аллергены.", profile.allergenControl) { onChange(profile.copy(allergenControl = it)) }
