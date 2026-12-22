@@ -374,7 +374,7 @@ private fun ScannerTab(
                         }
                         task.addOnSuccessListener { result ->
                             if (screenDisposed.get()) return@addOnSuccessListener
-                            val fullText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\\n")
+                            val fullText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\n")
                             val galleryMatcher = IngredientMatcher(additives)
                             val foundItems = result.textBlocks.flatMap { it.lines }.flatMap { line ->
                                 val rect = line.boundingBox
