@@ -22,7 +22,9 @@ jobs:
       - name: Extract Android project
         run: |
           test -f SostavScanRF-source.zip
-          unzip -q SostavScanRF-source.zip
+          if [ ! -f SostavScanRF/gradlew ]; then
+            unzip -q SostavScanRF-source.zip
+          fi
           test -f SostavScanRF/gradlew
 
       - name: Publish extracted source tree
