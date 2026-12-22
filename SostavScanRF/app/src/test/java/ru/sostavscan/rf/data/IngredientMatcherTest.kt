@@ -9,7 +9,7 @@ class IngredientMatcherTest {
         Additive("e621", "E621", "Глутамат натрия", listOf("глутамат", "мононатриевый глутамат", "msg"), "Усилитель вкуса", "MEDIUM", "Описание", "Усиливает умами", true, true, true, false, false),
         Additive("e250", "E250", "Нитрит натрия", listOf("нитрит натрия", "натрия нитрит"), "Консервант", "HIGH", "Описание", "Консервант", true, false, true, false, false),
         Additive("e120", "E120", "Кармин", listOf("кошениль", "карминовая кислота"), "Краситель", "MEDIUM", "Описание", "Краситель", true, false, false, false, false),
-        Additive("sugar", "", "Сахар", listOf("сахароза", "тростниковый сахар"), "Сахара", "HIGH", "Описание", "Подсластитель", false, true, true, true, false)
+        Additive("sugar", "", "Сахар", listOf("сахароза", "тростниковый сахар"), "Сахара", "LOW", "Описание", "Подсластитель", false, true, true, true, false)
     )
     private val matcher = IngredientMatcher(sample)
 
@@ -51,6 +51,25 @@ class IngredientMatcherTest {
     @Test fun halalProfileMarksCarmineAsAvoid() {
         val found = matcher.findMatches("E120", ControlProfile(halalControl = true))
         assertEquals(MatchStatus.AVOID, found.single().status)
+    }
+
+    @Test fun sugarIsNotGeneralFoodSafetyHazardWithoutSugarProfile() {
+        val found = matcher.findMatches("сахароза", ControlProfile()).single()
+        assertEquals(MatchStatus.SAFE, found.status)
+        assertEquals(null, found.reason)
+    }
+
+    @Test fun childLabelWarningDoesNotBecomeGeneralAvoidVerdict() {
+        val dye = Additive("e102", "E102", "Тартразин", emptyList(), "Краситель", "MEDIUM", "Предупреждение маркировки", "Краситель", false, true, true, false, false)
+        val found = IngredientMatcher(listOf(dye)).findMatches("E102", ControlProfile(kidsControl = true)).single()
+        assertEquals(MatchStatus.CAUTION, found.status)
+        assertTrue(found.warning!!.contains("маркировке"))
+    }
+
+    @Test fun lactoseIntoleranceIsNotClassifiedAsMilkProteinAllergy() {
+        val lactose = Additive("lactose", "", "Лактоза", listOf("молочный сахар"), "Углевод", "LOW", "Описание", "Молочный сахар", true, true, true, false, false)
+        val found = IngredientMatcher(listOf(lactose)).findMatches("лактоза", ControlProfile(allergenControl = true)).single()
+        assertEquals(MatchStatus.SAFE, found.status)
     }
 
     @Test fun sugarProfileMarksSugarSynonymAsAvoid() {
