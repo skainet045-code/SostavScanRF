@@ -76,9 +76,13 @@ class IngredientMatcherTest {
         assertEquals("e250", reversed.single().additive.id)
     }
 
-    @Test fun doesNotUseSeveralIndependentTyposToForceOneAliasMatch() {
-        val found = matcher.findMatches("глутамат натриа", ControlProfile())
-        assertEquals("e621", found.single().additive.id)
+    @Test fun doesNotAllowMultipleTyposAcrossOneMultiWordAlias() {
+        val additive = Additive(
+            "benzoate", "", "Бензоат натрия", listOf("бензоат натрия"),
+            "Консервант", "LOW", "Описание", "Консервант", true, true, true, false, false
+        )
+        val strictMatcher = IngredientMatcher(listOf(additive))
+        assertTrue(strictMatcher.findMatches("бензоат натриа", ControlProfile()).isEmpty())
     }
 
     @Test fun searchNormalizesCyrillicEAndCodeSeparators() {
