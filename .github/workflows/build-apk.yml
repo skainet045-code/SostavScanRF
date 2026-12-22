@@ -73,6 +73,10 @@ jobs:
           }
           EOF
 
+      - name: Validate additive catalog
+        working-directory: SostavScanRF
+        run: python3 scripts/validate_additives_db.py
+
       - name: Run unit tests and assemble release APK
         working-directory: SostavScanRF
         run: |
