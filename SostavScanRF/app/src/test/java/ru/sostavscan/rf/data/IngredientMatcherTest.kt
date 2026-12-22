@@ -53,6 +53,17 @@ class IngredientMatcherTest {
         assertEquals("e621", matcher.search("e 621").single().id)
     }
 
+    @Test fun recognizesOcrSeparatedLetterSuffixInECode() {
+        val special = Additive("e150a", "E150a", "Сахарный колер I", emptyList(), "Краситель", "LOW", "Описание", "Краситель", true, true, true, false, false)
+        val specialMatcher = IngredientMatcher(listOf(special))
+        assertEquals("e150a", specialMatcher.findMatches("краситель Е 150 А", ControlProfile()).single().additive.id)
+        assertEquals("e150a", specialMatcher.search("E-150 A").single().id)
+    }
+
+    @Test fun doesNotMatchLongerNumbersAsECode() {
+        assertTrue(matcher.findMatches("маркировка E6210", ControlProfile()).isEmpty())
+    }
+
     @Test fun normalizesCyrillicAndLatinLetters() {
         assertEquals(matcher.normalize("Е-621"), matcher.normalize("E 621"))
     }
