@@ -128,9 +128,11 @@ fun SostavScanApp() {
         if (text.isBlank() && items.isEmpty()) return
         val unique = items.distinctBy { it.match.additive.id }
         val verdict = if (unique.isEmpty()) "Чистый состав" else "Найдено ${unique.size} компонентов"
+        val now = System.currentTimeMillis()
+        val nextId = maxOf(now, (history.maxOfOrNull { it.id } ?: 0L) + 1L)
         val entry = ScanHistoryEntry(
-            id = System.currentTimeMillis(),
-            scannedAt = System.currentTimeMillis(),
+            id = nextId,
+            scannedAt = now,
             rawText = text,
             matchedNames = unique.map { it.match.additive.name },
             verdict = verdict
@@ -195,8 +197,13 @@ fun SostavScanApp() {
                         storage.saveHistory(history)
                     },
                     onRepeat = { entry ->
+                        // A re-check is a new event: evaluate with the current profile
+                        // and persist a fresh snapshot instead of silently reusing stale history.
+                        val refreshed = matcher.findMatches(entry.rawText, profile)
+                            .map { FoundIngredient(it, null) }
                         rawText = entry.rawText
-                        found = matcher.findMatches(entry.rawText, profile).map { FoundIngredient(it, null) }
+                        found = refreshed
+                        persistScan(entry.rawText, refreshed)
                         selectedTab = MainTab.SCAN
                         showResults = true
                     }
