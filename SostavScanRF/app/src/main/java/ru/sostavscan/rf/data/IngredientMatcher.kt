@@ -58,8 +58,10 @@ class IngredientMatcher(private val additives: List<Additive>) {
     }
 
     fun evaluate(additive: Additive, profile: ControlProfile): IngredientMatch {
+        val kidsReason = if (profile.kidsControl && !additive.kidsSafe) {
+            "Есть отдельное предупреждение для детского рациона; учитывайте количество и частоту употребления"
+        } else null
         val profileReason = when {
-            profile.kidsControl && !additive.kidsSafe -> "Не рекомендуется профилем детского контроля"
             profile.halalControl && !additive.isHalal -> "Происхождение не подтверждено как халяль"
             profile.noAddedSugar && additive.hasSugar -> "Содержит сахар или сахарный ингредиент"
             profile.allergenControl && additive.isAllergen -> "Компонент из списка аллергенов"
@@ -67,13 +69,13 @@ class IngredientMatcher(private val additives: List<Additive>) {
         }
         val normalizedHazard = additive.hazard.trim().uppercase(Locale.ROOT)
         val insufficientData = normalizedHazard !in setOf("LOW", "MEDIUM", "HIGH")
-        val reason = profileReason ?: if (insufficientData) {
+        val reason = profileReason ?: kidsReason ?: if (insufficientData) {
             "Недостаточно данных для оценки безопасности этого компонента"
         } else null
         val status = when {
             profileReason != null || normalizedHazard == "HIGH" -> MatchStatus.AVOID
-            normalizedHazard == "LOW" -> MatchStatus.SAFE
-            else -> MatchStatus.CAUTION
+            normalizedHazard == "MEDIUM" || kidsReason != null || insufficientData -> MatchStatus.CAUTION
+            else -> MatchStatus.SAFE
         }
         return IngredientMatch(additive, status, reason)
     }
