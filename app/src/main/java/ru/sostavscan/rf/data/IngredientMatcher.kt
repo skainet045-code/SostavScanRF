@@ -12,7 +12,7 @@ class IngredientMatcher(private val additives: List<Additive>) {
         .replace('—', '-')
         .replace('–', '-')
         // Re-map visually similar OCR glyphs only inside E-code candidates.
-        .replace(Regex("(?<![A-Z0-9])E-?([A-ZА-Я0-9]{3,5})(?![A-ZА-Я0-9])")) { match ->
+        .replace(Regex("(?<![A-Z0-9])E[- \\t]*([A-ZА-Я0-9]{3,5})(?![A-ZА-Я0-9])")) { match ->
             val body = match.groupValues[1]
             if (body.any(Char::isDigit)) "E" + body.map { char -> when (char) {
                 'З' -> '3'
