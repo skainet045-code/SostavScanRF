@@ -6,7 +6,7 @@ import org.junit.Test
 
 class IngredientMatcherTest {
     private val sample = listOf(
-        Additive("e621", "E621", "Глутамат натрия", listOf("глутамат", "мононатриевый глутамат", "msg"), "Усилитель вкуса", "MEDIUM", "Описание", "Усиливает умами", false, true, true, false, false),
+        Additive("e621", "E621", "Глутамат натрия", listOf("глутамат", "мононатриевый глутамат", "msg"), "Усилитель вкуса", "MEDIUM", "Описание", "Усиливает умами", true, true, true, false, false),
         Additive("e250", "E250", "Нитрит натрия", listOf("нитрит натрия", "натрия нитрит"), "Консервант", "HIGH", "Описание", "Консервант", false, false, true, false, false),
         Additive("e120", "E120", "Кармин", listOf("кошениль", "карминовая кислота"), "Краситель", "MEDIUM", "Описание", "Краситель", true, false, false, false, false),
         Additive("sugar", "", "Сахар", listOf("сахароза", "тростниковый сахар"), "Сахара", "HIGH", "Описание", "Подсластитель", false, true, true, true, false)
@@ -27,9 +27,12 @@ class IngredientMatcherTest {
         assertEquals("e120", matcher.findMatches("краситель кошениль", ControlProfile()).single().additive.id)
     }
 
-    @Test fun kidsProfileMarksE621AndE250AsAvoid() {
-        val found = matcher.findMatches("E621, E250", ControlProfile(kidsControl = true))
-        assertTrue(found.all { it.status == MatchStatus.AVOID && it.reason != null })
+    @Test fun kidsProfileWarnsOnlyForExplicitChildCautionAndDoesNotTreatItAsBan() {
+        val found = matcher.findMatches("E621, E250", ControlProfile(kidsControl = true)).associateBy { it.additive.id }
+        assertEquals(MatchStatus.CAUTION, found.getValue("e250").status)
+        assertTrue(found.getValue("e250").reason!!.contains("детского рациона"))
+        assertEquals(MatchStatus.CAUTION, found.getValue("e621").status)
+        assertTrue(found.getValue("e621").reason == null)
     }
 
     @Test fun halalProfileMarksCarmineAsAvoid() {
