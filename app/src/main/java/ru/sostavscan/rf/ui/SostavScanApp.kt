@@ -146,6 +146,7 @@ fun SostavScanApp() {
             if (profile.halalControl) add("Халяль")
             if (profile.noAddedSugar) add("Без добавленного сахара")
             if (profile.allergenControl) add("Аллергены")
+            if (profile.veganControl) add("Веган")
         }.takeIf { it.isNotEmpty() }?.joinToString(" · ") ?: "Фильтры не включены"
         val details = unique.map { item ->
             val match = item.match
@@ -820,6 +821,7 @@ private fun FiltersTab(profile: ControlProfile, onChange: (ControlProfile) -> Un
         FilterSwitch("Контроль Халяль", "Помечает компоненты с неподтверждённым статусом; это предупреждение, а не утверждение, что добавка запрещена.", profile.halalControl) { onChange(profile.copy(halalControl = it)) }
         FilterSwitch("Без добавленного сахара", "Ищет сахар, сиропы, мёд, фруктозу, декстрозу и мальтодекстрин в списке ингредиентов.", profile.noAddedSugar) { onChange(profile.copy(noAddedSugar = it)) }
         FilterSwitch("Аллергены", "Молоко, глютен, соя, орехи и другие основные аллергены.", profile.allergenControl) { onChange(profile.copy(allergenControl = it)) }
+        FilterSwitch("Веган", "Помечает компоненты животного или неопределённого происхождения. Предупреждение требует проверки состава и сведений производителя.", profile.veganControl) { onChange(profile.copy(veganControl = it)) }
         Spacer(Modifier.height(12.dp))
         Surface(color = Color(0xFF14251D), shape = RoundedCornerShape(14.dp)) {
             Text("Важно: статусы справочные и не заменяют этикетку, медицинские рекомендации или сертификат Halal/Vegan. Состав и происхождение некоторых добавок зависят от производителя.", modifier = Modifier.padding(14.dp), color = Color(0xFFB9DCC9), style = MaterialTheme.typography.bodySmall)
