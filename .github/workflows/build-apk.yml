@@ -9,6 +9,10 @@ on:
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
+concurrency:
+  group: sostavscanrf-release-build
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
