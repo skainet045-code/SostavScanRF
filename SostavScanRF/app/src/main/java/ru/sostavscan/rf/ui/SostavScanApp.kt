@@ -624,7 +624,7 @@ private fun ResultRow(match: IngredientMatch, onClick: () -> Unit) {
 @Composable
 private fun StatusBadge(status: MatchStatus) {
     val (label, color) = when (status) {
-        MatchStatus.SAFE -> "ОК" to Color(0xFF00E676)
+        MatchStatus.SAFE -> "НИЗКИЙ РИСК" to Color(0xFF00E676)
         MatchStatus.CAUTION -> "ВНИМАНИЕ" to Color(0xFFFFB300)
         MatchStatus.AVOID -> "НЕЖЕЛАТЕЛЬНО" to Color(0xFFFF5252)
     }
