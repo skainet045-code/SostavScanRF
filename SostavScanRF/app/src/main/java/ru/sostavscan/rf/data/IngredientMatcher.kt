@@ -33,8 +33,8 @@ class IngredientMatcher(private val additives: List<Additive>) {
         if (text.isBlank()) return emptyList()
         val normalized = normalize(text)
         val found = linkedMapOf<String, Additive>()
-        val codes = Regex("(?<![A-Z0-9])E\\s*[- ]?\\s*0*(\\d{3,4}[A-Z]?)(?!\\d)").findAll(normalized)
-            .map { "E" + it.groupValues[1] }
+        val codes = Regex("(?<![A-Z0-9])E\\s*[- ]?\\s*0*(\\d{3,4})\\s*([A-Z]?)(?![A-Z0-9])").findAll(normalized)
+            .map { "E" + it.groupValues[1] + it.groupValues[2] }
             .toSet()
         additives.forEach { additive ->
             val additiveCode = normalizeCode(additive.code)
@@ -75,8 +75,8 @@ class IngredientMatcher(private val additives: List<Additive>) {
     }
 
     private fun extractCode(normalized: String): String? {
-        val match = Regex("(?:^|\\s)E\\s*-?\\s*0*(\\d{3,4}[A-Z]?)(?:$|\\s)").find(normalized) ?: return null
-        return "E" + match.groupValues[1]
+        val match = Regex("(?<![A-Z0-9])E\\s*-?\\s*0*(\\d{3,4})\\s*([A-Z]?)(?![A-Z0-9])").find(normalized) ?: return null
+        return "E" + match.groupValues[1] + match.groupValues[2]
     }
 
     private fun normalizeCode(code: String): String = normalize(code).replace(" ", "").replace("-", "")
