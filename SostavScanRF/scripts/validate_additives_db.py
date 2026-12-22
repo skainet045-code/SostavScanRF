@@ -23,6 +23,8 @@ seen_aliases = {}
 required_text = ("id", "name", "category", "description", "purpose")
 boolean_fields = ("kidsSafe", "isHalal", "isVegan", "hasSugar", "isAllergen")
 valid_hazards = {"LOW", "MEDIUM", "HIGH", "UNKNOWN"}
+required_child_warning_codes = {"E102", "E104", "E110", "E122", "E124", "E129"}
+catalog_child_warning_codes = set()
 code_pattern = re.compile(r"^E\d{3,4}[A-Z]?$", re.IGNORECASE)
 
 for index, item in enumerate(records):
@@ -83,6 +85,18 @@ for index, item in enumerate(records):
     for field in boolean_fields:
         if not isinstance(item.get(field), bool):
             errors.append(f"{where}.{field}: must be boolean")
+
+    if item.get("kidsSafe") is False:
+        normalized_code = code.strip().upper() if isinstance(code, str) else ""
+        if normalized_code not in required_child_warning_codes:
+            errors.append(
+                f"{where}.kidsSafe: only the six EAEU child-label warning dyes may be false; got {normalized_code or 'no E-code'}"
+            )
+        catalog_child_warning_codes.add(normalized_code)
+
+missing_child_codes = required_child_warning_codes - catalog_child_warning_codes
+if missing_child_codes:
+    errors.append(f"catalog missing child-label warning flags for: {sorted(missing_child_codes)}")
 
 if errors:
     print(f"Catalog validation failed: {len(errors)} issue(s)")
