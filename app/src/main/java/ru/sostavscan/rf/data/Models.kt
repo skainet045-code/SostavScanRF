@@ -21,7 +21,8 @@ data class ControlProfile(
     val kidsControl: Boolean = false,
     val halalControl: Boolean = false,
     val noAddedSugar: Boolean = false,
-    val allergenControl: Boolean = false
+    val allergenControl: Boolean = false,
+    val veganControl: Boolean = false
 )
 
 enum class MatchStatus { SAFE, CAUTION, AVOID }
