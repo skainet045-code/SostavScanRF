@@ -11,6 +11,8 @@ class IngredientMatcher(private val additives: List<Additive>) {
         .replace('Е', 'E')
         .replace('—', '-')
         .replace('–', '-')
+        // Join words split by a printed end-of-line hyphen before normalizing whitespace.
+        .replace(Regex("-[ \\t]*\\r?\\n[ \\t]*"), "")
         .replace(Regex("[\u00A0\t\r\n]+"), " ")
         .replace(Regex("[^A-ZА-Я0-9]+"), " ")
         .trim()
