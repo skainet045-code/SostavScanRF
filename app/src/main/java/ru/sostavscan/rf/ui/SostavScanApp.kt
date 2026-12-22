@@ -291,7 +291,7 @@ private fun AppHeader() {
         Spacer(Modifier.width(10.dp))
         Column {
             Text("СоставСкан", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("Е-шки и аллергены · офлайн", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8F9AA4))
+            Text("Состав и добавки · офлайн", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8F9AA4))
         }
         Spacer(Modifier.weight(1f))
         Surface(color = Color(0xFF14251D), shape = CircleShape) {
@@ -900,7 +900,7 @@ private fun AdditiveDetails(additive: Additive, onDismiss: () -> Unit) {
                 Text(additive.description)
                 Text("Зачем добавляют: ${additive.purpose}", color = Color(0xFFB8C2CB))
                 Text("Детская маркировка: ${if (additive.kidsSafe) "специальная надпись не требуется" else "требуется предупреждение о возможном влиянии на активность и внимание"}")
-                Text("Халяль: ${if (additive.isHalal) "обычно подходит по происхождению" else "источник/статус требует проверки"}")
+                Text("Халяль: ${when { additive.isHaram -> "запрещено: свинина или продукт её переработки"; additive.isHalal -> "обычно подходит по происхождению"; else -> "источник/статус требует проверки" }}")
                 Text("Веган: ${if (additive.isVegan) "обычно подходит" else "может быть животное или неопределённое сырьё"}")
                 if (additive.isAllergen) Text("Аллергенный компонент или потенциальный источник аллергена", color = Color(0xFFFFB300))
                 if (additive.hasSugar) Text("Учитывается фильтром «Без добавленного сахара»", color = Color(0xFFFF5252))
