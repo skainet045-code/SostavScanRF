@@ -1,0 +1,2657 @@
+[
+  {
+    "id": "E100",
+    "code": "E100",
+    "name": "Куркумин",
+    "synonyms": [
+      "куркума",
+      "экстракт куркумы"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "Пищевой краситель из куркумы; обычно используется в небольших количествах.",
+    "purpose": "Придаёт жёлто-оранжевый оттенок.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E102",
+    "code": "E102",
+    "name": "Тартразин",
+    "synonyms": [
+      "тартразин",
+      "жёлтый краситель"
+    ],
+    "category": "Краситель",
+    "hazard": "HIGH",
+    "description": "У чувствительных людей возможны реакции; в детском профиле помечается как нежелательный.",
+    "purpose": "Синтетический жёлтый краситель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E110",
+    "code": "E110",
+    "name": "Жёлтый «солнечный закат» FCF",
+    "synonyms": [
+      "жёлтый солнечный закат",
+      "sunset yellow",
+      "оранжево-жёлтый s"
+    ],
+    "category": "Краситель",
+    "hazard": "HIGH",
+    "description": "Может вызывать реакции чувствительности; включён в детский фильтр как предосторожность.",
+    "purpose": "Синтетический оранжевый краситель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E120",
+    "code": "E120",
+    "name": "Кармин",
+    "synonyms": [
+      "кармин",
+      "кошениль",
+      "карминовая кислота"
+    ],
+    "category": "Краситель",
+    "hazard": "MEDIUM",
+    "description": "Не подходит веганам; халяль-статус зависит от стандарта и сертификации, поэтому отмечен консервативно.",
+    "purpose": "Красный краситель из насекомых кошенили.",
+    "kidsSafe": true,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E122",
+    "code": "E122",
+    "name": "Кармуазин (азорубин)",
+    "synonyms": [
+      "азорубин",
+      "кармуазин"
+    ],
+    "category": "Краситель",
+    "hazard": "HIGH",
+    "description": "Включён в детский профиль как нежелательный краситель; индивидуальная чувствительность возможна.",
+    "purpose": "Синтетический красный краситель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E124",
+    "code": "E124",
+    "name": "Понсо 4R",
+    "synonyms": [
+      "понсо",
+      "понсо 4р",
+      "cochineal red a"
+    ],
+    "category": "Краситель",
+    "hazard": "HIGH",
+    "description": "Включён в детский профиль как нежелательный краситель.",
+    "purpose": "Синтетический красный краситель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E129",
+    "code": "E129",
+    "name": "Красный очаровательный AC",
+    "synonyms": [
+      "allura red",
+      "аллура ред",
+      "красный очаровательный"
+    ],
+    "category": "Краситель",
+    "hazard": "HIGH",
+    "description": "Включён в детский профиль как нежелательный краситель.",
+    "purpose": "Синтетический красный краситель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E132",
+    "code": "E132",
+    "name": "Индиготин",
+    "synonyms": [
+      "индиготин",
+      "индиго кармин"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "Используется в кондитерских изделиях и напитках в допустимых дозировках.",
+    "purpose": "Синий краситель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E133",
+    "code": "E133",
+    "name": "Синий блестящий FCF",
+    "synonyms": [
+      "бриллиантовый синий",
+      "brilliant blue"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "Разрешён к применению в установленных пределах.",
+    "purpose": "Синтетический синий краситель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E140",
+    "code": "E140",
+    "name": "Хлорофиллы",
+    "synonyms": [
+      "хлорофилл",
+      "хлорофиллин"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "Обычно получают из зелёных растений.",
+    "purpose": "Зелёный пигмент растительного происхождения.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E141",
+    "code": "E141",
+    "name": "Медные комплексы хлорофиллов",
+    "synonyms": [
+      "медные комплексы хлорофилла",
+      "хлорофиллин медный"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "Используется в небольших технологических количествах.",
+    "purpose": "Стабильный зелёный краситель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E150a",
+    "code": "E150a",
+    "name": "Сахарный колер I",
+    "synonyms": [
+      "карамельный колер",
+      "карамельный краситель простой"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "Наличие колера не равно наличию значимого количества свободного сахара.",
+    "purpose": "Коричневый краситель из сахаров.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E150d",
+    "code": "E150d",
+    "name": "Сахарный колер IV",
+    "synonyms": [
+      "аммиачно-сульфитный колер"
+    ],
+    "category": "Краситель",
+    "hazard": "MEDIUM",
+    "description": "Для отдельных способов производства контролируются побочные примеси.",
+    "purpose": "Карамельный краситель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E153",
+    "code": "E153",
+    "name": "Растительный уголь",
+    "synonyms": [
+      "уголь растительный",
+      "vegetable carbon"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "Получают из растительного сырья.",
+    "purpose": "Чёрный краситель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E160a",
+    "code": "E160a",
+    "name": "Каротины",
+    "synonyms": [
+      "бета-каротин",
+      "каротин"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "Может иметь растительное или синтетическое происхождение.",
+    "purpose": "Жёлто-оранжевый пигмент.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E160b",
+    "code": "E160b",
+    "name": "Аннато (биксин, норбиксин)",
+    "synonyms": [
+      "аннато",
+      "биксин",
+      "норбиксин"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "У некоторых людей возможна индивидуальная чувствительность.",
+    "purpose": "Оранжевый краситель из семян аннато.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E160c",
+    "code": "E160c",
+    "name": "Экстракт паприки",
+    "synonyms": [
+      "паприка экстракт",
+      "капсантин"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "Растительный краситель.",
+    "purpose": "Красно-оранжевый экстракт перца.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E160d",
+    "code": "E160d",
+    "name": "Ликопин",
+    "synonyms": [
+      "ликопин",
+      "томатный пигмент"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "Встречается в томатах и других растениях.",
+    "purpose": "Красный каротиноид.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E162",
+    "code": "E162",
+    "name": "Бетанин",
+    "synonyms": [
+      "свекольный красный",
+      "бетанин"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "Растительное происхождение.",
+    "purpose": "Красный краситель из свёклы.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E163",
+    "code": "E163",
+    "name": "Антоцианы",
+    "synonyms": [
+      "антоцианы",
+      "экстракт антоцианов"
+    ],
+    "category": "Краситель",
+    "hazard": "LOW",
+    "description": "Получают из ягод, винограда и другого растительного сырья.",
+    "purpose": "Красно-фиолетовые растительные пигменты.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E171",
+    "code": "E171",
+    "name": "Диоксид титана",
+    "synonyms": [
+      "титановый белый",
+      "titanium dioxide"
+    ],
+    "category": "Краситель",
+    "hazard": "HIGH",
+    "description": "В ЕС применение в пищевых продуктах не разрешено; статус зависит от страны. Не употребляйте продукт, ориентируясь лишь на эту карточку.",
+    "purpose": "Белый пигмент.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E200",
+    "code": "E200",
+    "name": "Сорбиновая кислота",
+    "synonyms": [
+      "сорбиновая кислота"
+    ],
+    "category": "Консервант",
+    "hazard": "LOW",
+    "description": "Эффективность зависит от кислотности продукта.",
+    "purpose": "Подавляет рост плесени и дрожжей.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E202",
+    "code": "E202",
+    "name": "Сорбат калия",
+    "synonyms": [
+      "калия сорбат",
+      "sorbate potassium"
+    ],
+    "category": "Консервант",
+    "hazard": "LOW",
+    "description": "Один из распространённых консервантов в напитках и соусах.",
+    "purpose": "Консервант против плесени и дрожжей.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E210",
+    "code": "E210",
+    "name": "Бензойная кислота",
+    "synonyms": [
+      "бензойная кислота"
+    ],
+    "category": "Консервант",
+    "hazard": "MEDIUM",
+    "description": "У чувствительных людей возможно раздражение или реакция; особенно важно учитывать суммарное потребление.",
+    "purpose": "Подавляет развитие микроорганизмов.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E211",
+    "code": "E211",
+    "name": "Бензоат натрия",
+    "synonyms": [
+      "натрия бензоат",
+      "benzoate sodium"
+    ],
+    "category": "Консервант",
+    "hazard": "MEDIUM",
+    "description": "Включён в детский профиль с осторожностью; в продуктах может сочетаться с другими консервантами.",
+    "purpose": "Консервант в кислых напитках и соусах.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E220",
+    "code": "E220",
+    "name": "Диоксид серы",
+    "synonyms": [
+      "сернистый ангидрид",
+      "сернистый газ"
+    ],
+    "category": "Консервант",
+    "hazard": "MEDIUM",
+    "description": "Сульфиты могут вызывать реакции у чувствительных людей, особенно при астме.",
+    "purpose": "Консервант и антиокислитель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E221",
+    "code": "E221",
+    "name": "Сульфит натрия",
+    "synonyms": [
+      "натрия сульфит"
+    ],
+    "category": "Консервант",
+    "hazard": "MEDIUM",
+    "description": "Относится к сульфитам; учитывайте индивидуальную чувствительность.",
+    "purpose": "Антиокислитель и консервант.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E222",
+    "code": "E222",
+    "name": "Гидросульфит натрия",
+    "synonyms": [
+      "бисульфит натрия",
+      "натрия гидросульфит"
+    ],
+    "category": "Консервант",
+    "hazard": "MEDIUM",
+    "description": "Сульфиты требуют внимания при непереносимости.",
+    "purpose": "Антиокислитель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E223",
+    "code": "E223",
+    "name": "Пиросульфит натрия",
+    "synonyms": [
+      "метабисульфит натрия",
+      "натрия пиросульфит"
+    ],
+    "category": "Консервант",
+    "hazard": "MEDIUM",
+    "description": "Содержит сульфитную группу; может быть значим для чувствительных людей.",
+    "purpose": "Антиокислитель и консервант.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E224",
+    "code": "E224",
+    "name": "Пиросульфит калия",
+    "synonyms": [
+      "метабисульфит калия",
+      "калия пиросульфит"
+    ],
+    "category": "Консервант",
+    "hazard": "MEDIUM",
+    "description": "Относится к сульфитам.",
+    "purpose": "Антиокислитель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E226",
+    "code": "E226",
+    "name": "Сульфит кальция",
+    "synonyms": [
+      "кальция сульфит"
+    ],
+    "category": "Консервант",
+    "hazard": "MEDIUM",
+    "description": "Относится к сульфитам.",
+    "purpose": "Консервант и антиокислитель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E234",
+    "code": "E234",
+    "name": "Низин",
+    "synonyms": [
+      "нисин",
+      "nisin"
+    ],
+    "category": "Консервант",
+    "hazard": "LOW",
+    "description": "Получают ферментацией; используется в некоторых молочных и консервированных продуктах.",
+    "purpose": "Бактериоцин, сдерживающий отдельные бактерии.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E235",
+    "code": "E235",
+    "name": "Натамицин",
+    "synonyms": [
+      "пимарицин",
+      "natamycin"
+    ],
+    "category": "Консервант",
+    "hazard": "LOW",
+    "description": "Обычно применяется как обработка поверхности сыров и колбас.",
+    "purpose": "Противогрибковый консервант для поверхности продуктов.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E249",
+    "code": "E249",
+    "name": "Нитрит калия",
+    "synonyms": [
+      "калия нитрит",
+      "нитрит"
+    ],
+    "category": "Консервант",
+    "hazard": "HIGH",
+    "description": "Нитриты требуют контроля дозировки; в детском профиле отмечаются как нежелательные.",
+    "purpose": "Фиксатор окраски и консервант мясных изделий.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E250",
+    "code": "E250",
+    "name": "Нитрит натрия",
+    "synonyms": [
+      "натрия нитрит",
+      "нитрит натрия"
+    ],
+    "category": "Консервант",
+    "hazard": "HIGH",
+    "description": "При превышении норм могут образовываться нежелательные соединения; включён в детский профиль.",
+    "purpose": "Консервант и фиксатор розового цвета мясных продуктов.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E251",
+    "code": "E251",
+    "name": "Нитрат натрия",
+    "synonyms": [
+      "натриевая селитра",
+      "натрия нитрат"
+    ],
+    "category": "Консервант",
+    "hazard": "HIGH",
+    "description": "Нитраты и нитриты должны применяться строго в регламентированных дозировках.",
+    "purpose": "Консервант для мясных продуктов.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E252",
+    "code": "E252",
+    "name": "Нитрат калия",
+    "synonyms": [
+      "калиевая селитра",
+      "калия нитрат"
+    ],
+    "category": "Консервант",
+    "hazard": "HIGH",
+    "description": "Требует контроля количества и частоты потребления.",
+    "purpose": "Консервант и фиксатор цвета.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E260",
+    "code": "E260",
+    "name": "Уксусная кислота",
+    "synonyms": [
+      "уксусная кислота",
+      "уксус"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "LOW",
+    "description": "В обычной концентрации соответствует компонентам уксуса.",
+    "purpose": "Регулятор кислотности и консервант.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E262",
+    "code": "E262",
+    "name": "Ацетаты натрия",
+    "synonyms": [
+      "ацетат натрия",
+      "диацетат натрия"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "LOW",
+    "description": "Применяется в снеках и хлебобулочных изделиях.",
+    "purpose": "Регулятор кислотности и вкуса.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E270",
+    "code": "E270",
+    "name": "Молочная кислота",
+    "synonyms": [
+      "лактатная кислота",
+      "молочная кислота"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "LOW",
+    "description": "Промышленная молочная кислота обычно получается ферментацией; название не означает наличие молока или лактозы.",
+    "purpose": "Регулятор кислотности.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E280",
+    "code": "E280",
+    "name": "Пропионовая кислота",
+    "synonyms": [
+      "пропионовая кислота"
+    ],
+    "category": "Консервант",
+    "hazard": "LOW",
+    "description": "Используется в хлебобулочных изделиях.",
+    "purpose": "Сдерживает плесень в хлебе.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E282",
+    "code": "E282",
+    "name": "Пропионат кальция",
+    "synonyms": [
+      "кальция пропионат"
+    ],
+    "category": "Консервант",
+    "hazard": "LOW",
+    "description": "Предотвращает плесневение при соблюдении норм.",
+    "purpose": "Консервант хлебобулочных изделий.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E290",
+    "code": "E290",
+    "name": "Диоксид углерода",
+    "synonyms": [
+      "углекислый газ",
+      "углекислота",
+      "carbon dioxide"
+    ],
+    "category": "Газ",
+    "hazard": "LOW",
+    "description": "В газированных напитках и упаковке.",
+    "purpose": "Создаёт газирование и защитную атмосферу.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E296",
+    "code": "E296",
+    "name": "Яблочная кислота",
+    "synonyms": [
+      "малатная кислота",
+      "malic acid"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "LOW",
+    "description": "Природная органическая кислота, присутствует во фруктах.",
+    "purpose": "Регулятор кислотности и вкуса.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E300",
+    "code": "E300",
+    "name": "Аскорбиновая кислота",
+    "synonyms": [
+      "витамин c",
+      "аскорбинка"
+    ],
+    "category": "Антиоксидант",
+    "hazard": "LOW",
+    "description": "Известна как витамин C.",
+    "purpose": "Антиоксидант и защита от потемнения.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E301",
+    "code": "E301",
+    "name": "Аскорбат натрия",
+    "synonyms": [
+      "натрия аскорбат"
+    ],
+    "category": "Антиоксидант",
+    "hazard": "LOW",
+    "description": "Соль аскорбиновой кислоты.",
+    "purpose": "Антиоксидант.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E302",
+    "code": "E302",
+    "name": "Аскорбат кальция",
+    "synonyms": [
+      "кальция аскорбат"
+    ],
+    "category": "Антиоксидант",
+    "hazard": "LOW",
+    "description": "Соль витамина C.",
+    "purpose": "Антиоксидант.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E304",
+    "code": "E304",
+    "name": "Эфиры жирных кислот аскорбиновой кислоты",
+    "synonyms": [
+      "аскорбил пальмитат",
+      "аскорбил стеарат"
+    ],
+    "category": "Антиоксидант",
+    "hazard": "LOW",
+    "description": "Источник жирных кислот может различаться; для строгого веганского рациона проверьте производителя.",
+    "purpose": "Защищает жиры от окисления.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E306",
+    "code": "E306",
+    "name": "Токоферолы",
+    "synonyms": [
+      "витамин e",
+      "смешанные токоферолы"
+    ],
+    "category": "Антиоксидант",
+    "hazard": "LOW",
+    "description": "Витамин E, часто растительного происхождения.",
+    "purpose": "Антиоксидант для защиты масел.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E307",
+    "code": "E307",
+    "name": "Альфа-токоферол",
+    "synonyms": [
+      "токоферол",
+      "альфа токоферол"
+    ],
+    "category": "Антиоксидант",
+    "hazard": "LOW",
+    "description": "Форма витамина E.",
+    "purpose": "Антиоксидант.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E310",
+    "code": "E310",
+    "name": "Пропилгаллат",
+    "synonyms": [
+      "пропил галлат"
+    ],
+    "category": "Антиоксидант",
+    "hazard": "MEDIUM",
+    "description": "Включён в детский фильтр для осторожной оценки концентрированных добавок.",
+    "purpose": "Замедляет окисление жиров.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E320",
+    "code": "E320",
+    "name": "Бутилгидроксианизол (BHA)",
+    "synonyms": [
+      "bha",
+      "бутилгидроксианизол"
+    ],
+    "category": "Антиоксидант",
+    "hazard": "MEDIUM",
+    "description": "Синтетический антиоксидант; в детском профиле отмечен как нежелательный.",
+    "purpose": "Защищает жиры от прогоркания.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E321",
+    "code": "E321",
+    "name": "Бутилгидрокситолуол (BHT)",
+    "synonyms": [
+      "bht",
+      "бутилгидрокситолуол"
+    ],
+    "category": "Антиоксидант",
+    "hazard": "MEDIUM",
+    "description": "Синтетический антиоксидант; учитывайте нормативные ограничения.",
+    "purpose": "Предотвращает окисление жиров.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E322",
+    "code": "E322",
+    "name": "Лецитины",
+    "synonyms": [
+      "лецитин",
+      "соевый лецитин",
+      "подсолнечный лецитин"
+    ],
+    "category": "Эмульгатор",
+    "hazard": "LOW",
+    "description": "Может быть из сои, подсолнечника или яичного сырья; происхождение важно при аллергии и веганском питании.",
+    "purpose": "Помогает смешивать воду и жир.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "E330",
+    "code": "E330",
+    "name": "Лимонная кислота",
+    "synonyms": [
+      "цитратная кислота",
+      "лимонка"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "LOW",
+    "description": "Обычно получают ферментацией сахаров.",
+    "purpose": "Регулятор кислотности и антиоксидант.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E331",
+    "code": "E331",
+    "name": "Цитраты натрия",
+    "synonyms": [
+      "цитрат натрия",
+      "натрия цитрат"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "LOW",
+    "description": "Соли лимонной кислоты.",
+    "purpose": "Регулирует кислотность и стабилизирует эмульсии.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E333",
+    "code": "E333",
+    "name": "Цитраты кальция",
+    "synonyms": [
+      "кальция цитрат"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "LOW",
+    "description": "Может применяться в обогащённых продуктах.",
+    "purpose": "Регулятор кислотности и источник кальция.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E334",
+    "code": "E334",
+    "name": "Винная кислота",
+    "synonyms": [
+      "тартратная кислота"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "LOW",
+    "description": "Встречается в винограде и других плодах.",
+    "purpose": "Придаёт кислый вкус и регулирует pH.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E335",
+    "code": "E335",
+    "name": "Тартраты натрия",
+    "synonyms": [
+      "натрия тартрат"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "LOW",
+    "description": "Соли винной кислоты.",
+    "purpose": "Регулятор кислотности.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E336",
+    "code": "E336",
+    "name": "Тартраты калия",
+    "synonyms": [
+      "калия тартрат",
+      "винный камень"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "LOW",
+    "description": "Часто известен как винный камень.",
+    "purpose": "Регулятор кислотности и разрыхлитель в смесях.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E338",
+    "code": "E338",
+    "name": "Ортофосфорная кислота",
+    "synonyms": [
+      "фосфорная кислота"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "MEDIUM",
+    "description": "При частом употреблении сладких газированных напитков важен весь состав и рацион, а не только код.",
+    "purpose": "Регулятор кислотности, особенно в напитках.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E339",
+    "code": "E339",
+    "name": "Фосфаты натрия",
+    "synonyms": [
+      "натрия фосфаты"
+    ],
+    "category": "Стабилизатор",
+    "hazard": "MEDIUM",
+    "description": "Избыточное потребление фосфатов нежелательно при некоторых заболеваниях; карточка не заменяет медицинскую рекомендацию.",
+    "purpose": "Стабилизатор и регулятор кислотности.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E340",
+    "code": "E340",
+    "name": "Фосфаты калия",
+    "synonyms": [
+      "калия фосфаты"
+    ],
+    "category": "Стабилизатор",
+    "hazard": "MEDIUM",
+    "description": "Используются в установленных дозировках.",
+    "purpose": "Стабилизатор и регулятор кислотности.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E341",
+    "code": "E341",
+    "name": "Фосфаты кальция",
+    "synonyms": [
+      "кальция фосфаты"
+    ],
+    "category": "Стабилизатор",
+    "hazard": "LOW",
+    "description": "Минеральные соли кальция и фосфата.",
+    "purpose": "Стабилизатор, антислеживатель или источник кальция.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E350",
+    "code": "E350",
+    "name": "Малаты натрия",
+    "synonyms": [
+      "натрия малат"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "LOW",
+    "description": "Соли яблочной кислоты.",
+    "purpose": "Регулятор кислотности.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E406",
+    "code": "E406",
+    "name": "Агар",
+    "synonyms": [
+      "агар-агар",
+      "агароза"
+    ],
+    "category": "Загуститель",
+    "hazard": "LOW",
+    "description": "Подходит для веганских рецептур.",
+    "purpose": "Растительный гелеобразователь из водорослей.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E407",
+    "code": "E407",
+    "name": "Каррагинан",
+    "synonyms": [
+      "каррагинан",
+      "carrageenan"
+    ],
+    "category": "Загуститель",
+    "hazard": "MEDIUM",
+    "description": "Оценки переносимости различаются; приложение показывает информационную отметку, а не диагноз.",
+    "purpose": "Загуститель и стабилизатор из красных водорослей.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E410",
+    "code": "E410",
+    "name": "Камедь рожкового дерева",
+    "synonyms": [
+      "рожковая камедь",
+      "locust bean gum"
+    ],
+    "category": "Загуститель",
+    "hazard": "LOW",
+    "description": "Растительный полисахарид.",
+    "purpose": "Загуститель из семян рожкового дерева.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E412",
+    "code": "E412",
+    "name": "Гуаровая камедь",
+    "synonyms": [
+      "гуар",
+      "гуаровая камедь"
+    ],
+    "category": "Загуститель",
+    "hazard": "LOW",
+    "description": "В больших количествах может влиять на пищеварение.",
+    "purpose": "Загуститель из семян гуара.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E414",
+    "code": "E414",
+    "name": "Гуммиарабик",
+    "synonyms": [
+      "аравийская камедь",
+      "gum arabic"
+    ],
+    "category": "Стабилизатор",
+    "hazard": "LOW",
+    "description": "Растительное происхождение.",
+    "purpose": "Стабилизатор из камеди акации.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E415",
+    "code": "E415",
+    "name": "Ксантановая камедь",
+    "synonyms": [
+      "ксантан",
+      "xanthan gum"
+    ],
+    "category": "Загуститель",
+    "hazard": "LOW",
+    "description": "Широко применяется в соусах и безглютеновой выпечке.",
+    "purpose": "Загуститель, получаемый ферментацией.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E416",
+    "code": "E416",
+    "name": "Камедь карайи",
+    "synonyms": [
+      "карайя",
+      "karaya gum"
+    ],
+    "category": "Загуститель",
+    "hazard": "LOW",
+    "description": "Получают из древесной камеди.",
+    "purpose": "Растительный загуститель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E417",
+    "code": "E417",
+    "name": "Камедь тары",
+    "synonyms": [
+      "tara gum",
+      "камедь тара"
+    ],
+    "category": "Загуститель",
+    "hazard": "LOW",
+    "description": "Получают из семян дерева тара.",
+    "purpose": "Растительный загуститель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E418",
+    "code": "E418",
+    "name": "Геллановая камедь",
+    "synonyms": [
+      "геллан",
+      "gellan gum"
+    ],
+    "category": "Загуститель",
+    "hazard": "LOW",
+    "description": "Используется в напитках и десертах.",
+    "purpose": "Гелеобразователь микробного происхождения.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E420",
+    "code": "E420",
+    "name": "Сорбит",
+    "synonyms": [
+      "сорбитол",
+      "сорбит"
+    ],
+    "category": "Подсластитель",
+    "hazard": "MEDIUM",
+    "description": "В больших количествах может оказывать слабительное действие; сахарный профиль отмечает как полиол-подсластитель.",
+    "purpose": "Подсластитель и влагоудерживающий агент.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E421",
+    "code": "E421",
+    "name": "Маннит",
+    "synonyms": [
+      "маннитол",
+      "маннит"
+    ],
+    "category": "Подсластитель",
+    "hazard": "MEDIUM",
+    "description": "Полиолы при избытке могут вызывать дискомфорт ЖКТ.",
+    "purpose": "Подсластитель и антислеживатель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E422",
+    "code": "E422",
+    "name": "Глицерин",
+    "synonyms": [
+      "глицерол",
+      "glycerin"
+    ],
+    "category": "Увлажнитель",
+    "hazard": "LOW",
+    "description": "Может быть растительного или животного происхождения; для строгого веганского/халяль контроля уточняйте источник.",
+    "purpose": "Увлажнитель и носитель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E440",
+    "code": "E440",
+    "name": "Пектины",
+    "synonyms": [
+      "пектин",
+      "яблочный пектин",
+      "цитрусовый пектин"
+    ],
+    "category": "Загуститель",
+    "hazard": "LOW",
+    "description": "Растительное волокно.",
+    "purpose": "Гелеобразователь из фруктов.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E441",
+    "code": "E441",
+    "name": "Желатин",
+    "synonyms": [
+      "желатин",
+      "говяжий желатин",
+      "свиной желатин"
+    ],
+    "category": "Загуститель",
+    "hazard": "HIGH",
+    "description": "Не подходит веганам; халяль-статус определяется видом сырья и сертификацией.",
+    "purpose": "Желеобразователь из коллагена животного происхождения.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E450",
+    "code": "E450",
+    "name": "Дифосфаты",
+    "synonyms": [
+      "пирофосфаты",
+      "дифосфат натрия"
+    ],
+    "category": "Разрыхлитель",
+    "hazard": "MEDIUM",
+    "description": "Фосфатные добавки оценивают с учётом общего количества фосфора в рационе.",
+    "purpose": "Разрыхлитель и стабилизатор.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E451",
+    "code": "E451",
+    "name": "Трифосфаты",
+    "synonyms": [
+      "триполифосфат натрия",
+      "трифосфат"
+    ],
+    "category": "Стабилизатор",
+    "hazard": "MEDIUM",
+    "description": "Часто используется в мясных изделиях.",
+    "purpose": "Влагоудерживающий стабилизатор.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E452",
+    "code": "E452",
+    "name": "Полифосфаты",
+    "synonyms": [
+      "полифосфат натрия",
+      "полифосфат"
+    ],
+    "category": "Стабилизатор",
+    "hazard": "MEDIUM",
+    "description": "При оценке важен суммарный уровень фосфатов.",
+    "purpose": "Стабилизатор и влагоудерживающий агент.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E460",
+    "code": "E460",
+    "name": "Целлюлоза",
+    "synonyms": [
+      "микрокристаллическая целлюлоза",
+      "порошковая целлюлоза"
+    ],
+    "category": "Наполнитель",
+    "hazard": "LOW",
+    "description": "Растительное пищевое волокно.",
+    "purpose": "Наполнитель и стабилизатор из растительных волокон.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E466",
+    "code": "E466",
+    "name": "Карбоксиметилцеллюлоза",
+    "synonyms": [
+      "кмц",
+      "натриевая карбоксиметилцеллюлоза"
+    ],
+    "category": "Загуститель",
+    "hazard": "MEDIUM",
+    "description": "У некоторых людей большие количества могут вызывать дискомфорт.",
+    "purpose": "Загуститель и стабилизатор.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E470a",
+    "code": "E470a",
+    "name": "Соли жирных кислот натрия и калия",
+    "synonyms": [
+      "натриевые соли жирных кислот",
+      "калиевые соли жирных кислот"
+    ],
+    "category": "Эмульгатор",
+    "hazard": "MEDIUM",
+    "description": "Жирные кислоты могут иметь растительное или животное происхождение; статус по источнику не подтверждён.",
+    "purpose": "Эмульгатор и антислеживатель.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E471",
+    "code": "E471",
+    "name": "Моно- и диглицериды жирных кислот",
+    "synonyms": [
+      "моно и диглицериды",
+      "моно- диглицериды",
+      "глицериды жирных кислот"
+    ],
+    "category": "Эмульгатор",
+    "hazard": "MEDIUM",
+    "description": "Сырьё может быть растительным или животным; для халяль/веган питания нужен ответ производителя.",
+    "purpose": "Эмульгатор для смешивания воды и жира.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E472e",
+    "code": "E472e",
+    "name": "Эфиры DATEM",
+    "synonyms": [
+      "датем",
+      "эфиры моно- и диглицеридов диацетилвинной кислоты"
+    ],
+    "category": "Эмульгатор",
+    "hazard": "MEDIUM",
+    "description": "Источник жирных кислот может различаться; уточняйте у производителя.",
+    "purpose": "Эмульгатор и улучшитель теста.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E481",
+    "code": "E481",
+    "name": "Стеароиллактилат натрия",
+    "synonyms": [
+      "натрия стеароиллактилат",
+      "ssl"
+    ],
+    "category": "Эмульгатор",
+    "hazard": "MEDIUM",
+    "description": "Стеариновая кислота может быть растительного или животного происхождения.",
+    "purpose": "Эмульгатор и улучшитель хлеба.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E482",
+    "code": "E482",
+    "name": "Стеароиллактилат кальция",
+    "synonyms": [
+      "кальция стеароиллактилат",
+      "csl"
+    ],
+    "category": "Эмульгатор",
+    "hazard": "MEDIUM",
+    "description": "Для строгих диет требуется уточнить источник жирной кислоты.",
+    "purpose": "Эмульгатор и улучшитель теста.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E500",
+    "code": "E500",
+    "name": "Карбонаты натрия",
+    "synonyms": [
+      "сода пищевая",
+      "гидрокарбонат натрия",
+      "бикарбонат"
+    ],
+    "category": "Разрыхлитель",
+    "hazard": "LOW",
+    "description": "Обычная пищевая сода и её формы.",
+    "purpose": "Разрыхлитель и регулятор кислотности.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E501",
+    "code": "E501",
+    "name": "Карбонаты калия",
+    "synonyms": [
+      "поташ",
+      "карбонат калия"
+    ],
+    "category": "Регулятор кислотности",
+    "hazard": "LOW",
+    "description": "Минеральная соль.",
+    "purpose": "Регулятор кислотности и разрыхлитель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E503",
+    "code": "E503",
+    "name": "Карбонат аммония",
+    "synonyms": [
+      "аммоний углекислый",
+      "аммонийный разрыхлитель"
+    ],
+    "category": "Разрыхлитель",
+    "hazard": "LOW",
+    "description": "При выпечке разлагается с выделением газов.",
+    "purpose": "Разрыхлитель для сухого печенья.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E508",
+    "code": "E508",
+    "name": "Хлорид калия",
+    "synonyms": [
+      "калия хлорид",
+      "соль калиевая"
+    ],
+    "category": "Регулятор вкуса",
+    "hazard": "LOW",
+    "description": "Людям с ограничением калия следует учитывать рекомендации врача.",
+    "purpose": "Минеральная соль, иногда заменитель части натрия.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E509",
+    "code": "E509",
+    "name": "Хлорид кальция",
+    "synonyms": [
+      "кальция хлорид"
+    ],
+    "category": "Уплотнитель",
+    "hazard": "LOW",
+    "description": "Используется, например, при производстве сыров и консервированных овощей.",
+    "purpose": "Уплотнитель и стабилизатор текстуры.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E551",
+    "code": "E551",
+    "name": "Диоксид кремния",
+    "synonyms": [
+      "кремнезём",
+      "silicon dioxide"
+    ],
+    "category": "Антислеживатель",
+    "hazard": "LOW",
+    "description": "Технологическая добавка.",
+    "purpose": "Предотвращает слёживание порошков.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E621",
+    "code": "E621",
+    "name": "Глутамат натрия",
+    "synonyms": [
+      "глутамат",
+      "мононатриевый глутамат",
+      "msg",
+      "умами"
+    ],
+    "category": "Усилитель вкуса",
+    "hazard": "MEDIUM",
+    "description": "Не является универсально опасным веществом; детский фильтр отмечает его как повод умеренно относиться к ультрапереработанным продуктам.",
+    "purpose": "Усиливает вкус умами.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E627",
+    "code": "E627",
+    "name": "Гуанилат натрия",
+    "synonyms": [
+      "динатрий гуанилат",
+      "гуанилат"
+    ],
+    "category": "Усилитель вкуса",
+    "hazard": "MEDIUM",
+    "description": "Может производиться ферментацией или из сырья животного происхождения; статус происхождения уточняется.",
+    "purpose": "Усилитель вкуса, часто в сочетании с глутаматом.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E631",
+    "code": "E631",
+    "name": "Инозинат натрия",
+    "synonyms": [
+      "динатрий инозинат",
+      "инозинат"
+    ],
+    "category": "Усилитель вкуса",
+    "hazard": "MEDIUM",
+    "description": "Возможны разные источники сырья, в том числе животные; проверьте маркировку/сертификат.",
+    "purpose": "Усилитель вкуса умами.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E635",
+    "code": "E635",
+    "name": "5'-рибонуклеотиды натрия",
+    "synonyms": [
+      "рибонуклеотиды",
+      "смесь инозината и гуанилата"
+    ],
+    "category": "Усилитель вкуса",
+    "hazard": "MEDIUM",
+    "description": "Происхождение компонентов может различаться.",
+    "purpose": "Комбинированный усилитель вкуса.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E950",
+    "code": "E950",
+    "name": "Ацесульфам калия",
+    "synonyms": [
+      "ацесульфам к",
+      "acesulfame potassium"
+    ],
+    "category": "Подсластитель",
+    "hazard": "MEDIUM",
+    "description": "Разрешён к применению в установленных пределах; детский фильтр предлагает умеренность.",
+    "purpose": "Интенсивный подсластитель без сахара.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E951",
+    "code": "E951",
+    "name": "Аспартам",
+    "synonyms": [
+      "аспартам",
+      "aspartame"
+    ],
+    "category": "Подсластитель",
+    "hazard": "MEDIUM",
+    "description": "Противопоказан людям с фенилкетонурией: содержит источник фенилаланина.",
+    "purpose": "Интенсивный подсластитель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E952",
+    "code": "E952",
+    "name": "Цикламаты",
+    "synonyms": [
+      "цикламат натрия",
+      "цикламат кальция"
+    ],
+    "category": "Подсластитель",
+    "hazard": "MEDIUM",
+    "description": "Разрешённость и допустимые уровни зависят от страны и категории продукта.",
+    "purpose": "Интенсивный подсластитель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E955",
+    "code": "E955",
+    "name": "Сукралоза",
+    "synonyms": [
+      "сукралоза",
+      "splenda"
+    ],
+    "category": "Подсластитель",
+    "hazard": "LOW",
+    "description": "Не добавляет обычный сахар; оценивать нужно весь продукт и привычки питания.",
+    "purpose": "Интенсивный подсластитель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E960",
+    "code": "E960",
+    "name": "Стевиолгликозиды",
+    "synonyms": [
+      "стевия",
+      "стевиол гликозиды",
+      "stevia"
+    ],
+    "category": "Подсластитель",
+    "hazard": "LOW",
+    "description": "Растительное происхождение; степень очистки различается.",
+    "purpose": "Подсластитель из растения стевия.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E965",
+    "code": "E965",
+    "name": "Мальтит",
+    "synonyms": [
+      "мальтитол",
+      "мальтит"
+    ],
+    "category": "Подсластитель",
+    "hazard": "LOW",
+    "description": "В больших количествах может вызывать вздутие и послабляющий эффект.",
+    "purpose": "Полиол-подсластитель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E966",
+    "code": "E966",
+    "name": "Лактит",
+    "synonyms": [
+      "лактитол",
+      "лактит"
+    ],
+    "category": "Подсластитель",
+    "hazard": "LOW",
+    "description": "Может быть связан с молочным сырьём; проверьте переносимость и источник.",
+    "purpose": "Полиол, который производят из молочного сахара.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "E967",
+    "code": "E967",
+    "name": "Ксилит",
+    "synonyms": [
+      "ксилитол",
+      "ксилит"
+    ],
+    "category": "Подсластитель",
+    "hazard": "LOW",
+    "description": "В больших количествах может вызывать дискомфорт ЖКТ; токсичен для собак.",
+    "purpose": "Полиол-подсластитель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E968",
+    "code": "E968",
+    "name": "Эритрит",
+    "synonyms": [
+      "эритритол",
+      "эритрит"
+    ],
+    "category": "Подсластитель",
+    "hazard": "LOW",
+    "description": "Обычно не повышает сахар крови так, как обычный сахар; индивидуальная переносимость различается.",
+    "purpose": "Полиол-подсластитель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E1100",
+    "code": "E1100",
+    "name": "Амилазы",
+    "synonyms": [
+      "амилаза",
+      "ферменты амилазы"
+    ],
+    "category": "Фермент",
+    "hazard": "LOW",
+    "description": "Источник фермента может быть микробным или животным; для строгой диеты уточняйте у производителя.",
+    "purpose": "Фермент для обработки крахмала и теста.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E1200",
+    "code": "E1200",
+    "name": "Полидекстроза",
+    "synonyms": [
+      "полидекстроза"
+    ],
+    "category": "Наполнитель",
+    "hazard": "LOW",
+    "description": "Используется для текстуры и снижения калорийности рецептуры.",
+    "purpose": "Растворимое пищевое волокно и наполнитель.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E542",
+    "code": "E542",
+    "name": "Фосфат костный",
+    "synonyms": [
+      "костный фосфат",
+      "bone phosphate"
+    ],
+    "category": "Стабилизатор",
+    "hazard": "MEDIUM",
+    "description": "Происхождение животное; не подходит веганам, а халяль-статус зависит от исходного сырья и сертификации.",
+    "purpose": "Минеральная добавка из костного сырья.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E901",
+    "code": "E901",
+    "name": "Пчелиный воск",
+    "synonyms": [
+      "воск пчелиный",
+      "beeswax"
+    ],
+    "category": "Глазирователь",
+    "hazard": "LOW",
+    "description": "Продукт пчеловодства; не считается веганским.",
+    "purpose": "Глазирователь и защитное покрытие.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E904",
+    "code": "E904",
+    "name": "Шеллак",
+    "synonyms": [
+      "shellac",
+      "шеллак"
+    ],
+    "category": "Глазирователь",
+    "hazard": "MEDIUM",
+    "description": "Имеет животное происхождение; для халяль-подхода требуется проверка стандарта и сертификата.",
+    "purpose": "Глазирователь из смолистого секрета насекомых.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E920",
+    "code": "E920",
+    "name": "L-цистеин",
+    "synonyms": [
+      "цистеин",
+      "l цистеин"
+    ],
+    "category": "Улучшитель муки",
+    "hazard": "MEDIUM",
+    "description": "Может иметь микробное или животное сырьё; проверяйте происхождение у производителя.",
+    "purpose": "Аминокислота-улучшитель теста.",
+    "kidsSafe": false,
+    "isHalal": false,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-114",
+    "code": "",
+    "name": "Сахар",
+    "synonyms": [
+      "сахар",
+      "сахароза",
+      "тростниковый сахар",
+      "свекловичный сахар"
+    ],
+    "category": "Сахара",
+    "hazard": "HIGH",
+    "description": "Добавленный сахар; при включённом фильтре «Без добавленного сахара» отмечается красным.",
+    "purpose": "Подсластитель и ингредиент.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-115",
+    "code": "",
+    "name": "Глюкозный сироп",
+    "synonyms": [
+      "глюкозный сироп",
+      "кукурузный сироп",
+      "glucose syrup"
+    ],
+    "category": "Сахара",
+    "hazard": "HIGH",
+    "description": "Содержит быстроусвояемые сахара.",
+    "purpose": "Сироп для сладости и текстуры.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-116",
+    "code": "",
+    "name": "Фруктоза",
+    "synonyms": [
+      "фруктоза",
+      "фруктовый сахар"
+    ],
+    "category": "Сахара",
+    "hazard": "HIGH",
+    "description": "Наличие фруктозы в составе означает добавленный сахар, если это ингредиент рецептуры.",
+    "purpose": "Сахар, используемый как подсластитель.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-117",
+    "code": "",
+    "name": "Патока",
+    "synonyms": [
+      "патока",
+      "меласса",
+      "крахмальная патока"
+    ],
+    "category": "Сахара",
+    "hazard": "HIGH",
+    "description": "Источник сахаров; в сахарном профиле отмечается красным.",
+    "purpose": "Сладкий сироп из крахмала или сахарного сырья.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-118",
+    "code": "",
+    "name": "Мальтодекстрин",
+    "synonyms": [
+      "мальтодекстрин",
+      "maltodextrin"
+    ],
+    "category": "Сахара",
+    "hazard": "MEDIUM",
+    "description": "Не всегда сладкий, но быстро усваивается и относится к углеводным ингредиентам; профиль предупреждает консервативно.",
+    "purpose": "Углеводный наполнитель из крахмала.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-119",
+    "code": "",
+    "name": "Декстроза",
+    "synonyms": [
+      "декстроза",
+      "глюкоза",
+      "glucose"
+    ],
+    "category": "Сахара",
+    "hazard": "HIGH",
+    "description": "Используется для сладости и ферментации.",
+    "purpose": "Простой сахар.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-120",
+    "code": "",
+    "name": "Инвертный сироп",
+    "synonyms": [
+      "инвертный сироп",
+      "инвертированный сахар"
+    ],
+    "category": "Сахара",
+    "hazard": "HIGH",
+    "description": "Добавленный сахарный сироп.",
+    "purpose": "Смесь глюкозы и фруктозы.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-121",
+    "code": "",
+    "name": "Лактоза",
+    "synonyms": [
+      "лактоза",
+      "молочный сахар"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Может вызывать симптомы у людей с непереносимостью лактозы; это не то же самое, что аллергия на белок молока.",
+    "purpose": "Углевод молока.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": true,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-122",
+    "code": "",
+    "name": "Молоко",
+    "synonyms": [
+      "молоко",
+      "сухое молоко",
+      "цельное молоко",
+      "молочный порошок"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Основной аллерген; при аллергии на белок молока избегайте без индивидуальной медицинской оценки.",
+    "purpose": "Молочный ингредиент и источник белка.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-123",
+    "code": "",
+    "name": "Сыворотка молочная",
+    "synonyms": [
+      "сыворотка",
+      "сухая сыворотка",
+      "сывороточный порошок",
+      "whey"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Содержит молочные белки и обычно лактозу.",
+    "purpose": "Молочный побочный продукт.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-124",
+    "code": "",
+    "name": "Казеин",
+    "synonyms": [
+      "казеин",
+      "казеинат натрия",
+      "казеинат кальция"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Важен при аллергии на белок молока; безлактозный продукт всё ещё может содержать казеин.",
+    "purpose": "Молочный белок.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-125",
+    "code": "",
+    "name": "Глютен",
+    "synonyms": [
+      "глютен",
+      "клейковина",
+      "пшеничный глютен"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Опасен при целиакии и может быть проблемой при аллергии на пшеницу.",
+    "purpose": "Белковая фракция пшеницы и родственных злаков.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-126",
+    "code": "",
+    "name": "Пшеница",
+    "synonyms": [
+      "пшеница",
+      "мука пшеничная",
+      "пшеничная мука",
+      "wheat"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Основной источник глютена; учитывайте аллергию на пшеницу и целиакию.",
+    "purpose": "Злак, содержащий глютен.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-127",
+    "code": "",
+    "name": "Соя",
+    "synonyms": [
+      "соя",
+      "соевый белок",
+      "изолят соевого белка",
+      "соевая мука"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Один из основных пищевых аллергенов.",
+    "purpose": "Бобовая культура и источник белка.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-128",
+    "code": "",
+    "name": "Арахис",
+    "synonyms": [
+      "арахис",
+      "арахисовая паста",
+      "peanut"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Может вызывать тяжёлые аллергические реакции.",
+    "purpose": "Орехоподобный бобовый продукт.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-129",
+    "code": "",
+    "name": "Орехи",
+    "synonyms": [
+      "орехи",
+      "миндаль",
+      "фундук",
+      "кешью",
+      "грецкий орех",
+      "фисташки"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Группа значимых пищевых аллергенов; проверяйте конкретный вид ореха.",
+    "purpose": "Древесные орехи и продукты из них.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-130",
+    "code": "",
+    "name": "Кунжут",
+    "synonyms": [
+      "кунжут",
+      "сезам",
+      "тахини",
+      "sesame"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Значимый пищевой аллерген.",
+    "purpose": "Семена кунжута и продукты из них.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-131",
+    "code": "",
+    "name": "Яйцо",
+    "synonyms": [
+      "яйцо",
+      "яичный порошок",
+      "альбумин",
+      "яичный белок",
+      "egg"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Белок яйца может быть сильным аллергеном.",
+    "purpose": "Яичный ингредиент.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-132",
+    "code": "",
+    "name": "Рыба",
+    "synonyms": [
+      "рыба",
+      "рыбный белок",
+      "рыбная мука"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Основной пищевой аллерген.",
+    "purpose": "Рыба и ингредиенты из неё.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-133",
+    "code": "",
+    "name": "Ракообразные",
+    "synonyms": [
+      "ракообразные",
+      "креветки",
+      "краб",
+      "омар"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Могут вызывать тяжёлые аллергические реакции.",
+    "purpose": "Ингредиенты из ракообразных.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-134",
+    "code": "",
+    "name": "Горчица",
+    "synonyms": [
+      "горчица",
+      "горчичный порошок",
+      "mustard"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "Значимый пищевой аллерген.",
+    "purpose": "Семена и продукты горчицы.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-135",
+    "code": "",
+    "name": "Сельдерей",
+    "synonyms": [
+      "сельдерей",
+      "порошок сельдерея"
+    ],
+    "category": "Аллерген",
+    "hazard": "HIGH",
+    "description": "В некоторых регионах входит в список обязательной аллергенной маркировки.",
+    "purpose": "Овощной ингредиент и приправа.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-136",
+    "code": "",
+    "name": "Пальмовое масло",
+    "synonyms": [
+      "пальмовое масло",
+      "palm oil",
+      "пальмовый жир"
+    ],
+    "category": "Масла",
+    "hazard": "MEDIUM",
+    "description": "Не является трансжиром автоматически; состав жирных кислот отличается от многих жидких масел. Важны общий рацион и экологическая сертификация.",
+    "purpose": "Растительное масло из плодов масличной пальмы.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-137",
+    "code": "",
+    "name": "Пальмоядровое масло",
+    "synonyms": [
+      "пальмоядровое масло",
+      "palm kernel oil"
+    ],
+    "category": "Масла",
+    "hazard": "MEDIUM",
+    "description": "Содержит много насыщенных жиров.",
+    "purpose": "Масло из ядра плода масличной пальмы.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-138",
+    "code": "",
+    "name": "Кокосовое масло",
+    "synonyms": [
+      "кокосовое масло",
+      "coconut oil"
+    ],
+    "category": "Масла",
+    "hazard": "MEDIUM",
+    "description": "Содержит значительную долю насыщенных жирных кислот.",
+    "purpose": "Растительное масло из кокоса.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-139",
+    "code": "",
+    "name": "Подсолнечное масло",
+    "synonyms": [
+      "подсолнечное масло",
+      "sunflower oil"
+    ],
+    "category": "Масла",
+    "hazard": "LOW",
+    "description": "Состав зависит от рафинации и сорта.",
+    "purpose": "Растительное масло из семян подсолнечника.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-140",
+    "code": "",
+    "name": "Рапсовое масло",
+    "synonyms": [
+      "рапсовое масло",
+      "каноловое масло",
+      "canola oil"
+    ],
+    "category": "Масла",
+    "hazard": "LOW",
+    "description": "Современные пищевые сорта отличаются низким содержанием эруковой кислоты.",
+    "purpose": "Растительное масло из семян рапса.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-141",
+    "code": "",
+    "name": "Оливковое масло",
+    "synonyms": [
+      "оливковое масло",
+      "olive oil",
+      "extra virgin"
+    ],
+    "category": "Масла",
+    "hazard": "LOW",
+    "description": "Может быть рафинированным или extra virgin.",
+    "purpose": "Масло из плодов оливы.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-142",
+    "code": "",
+    "name": "Соевое масло",
+    "synonyms": [
+      "соевое масло",
+      "soybean oil"
+    ],
+    "category": "Масла",
+    "hazard": "LOW",
+    "description": "Высокоочищенное масло обычно содержит мало белка, но при тяжёлой аллергии следуйте советам аллерголога.",
+    "purpose": "Растительное масло из сои.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-143",
+    "code": "",
+    "name": "Кукурузное масло",
+    "synonyms": [
+      "кукурузное масло",
+      "corn oil"
+    ],
+    "category": "Масла",
+    "hazard": "LOW",
+    "description": "Используется для жарки и в рецептурах.",
+    "purpose": "Растительное масло из зародышей кукурузы.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-144",
+    "code": "",
+    "name": "Хлопковое масло",
+    "synonyms": [
+      "хлопковое масло",
+      "cottonseed oil"
+    ],
+    "category": "Масла",
+    "hazard": "LOW",
+    "description": "Пищевое масло проходит очистку.",
+    "purpose": "Растительное масло из семян хлопчатника.",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-145",
+    "code": "",
+    "name": "Гидрогенизированный растительный жир",
+    "synonyms": [
+      "гидрогенизированный жир",
+      "частично гидрогенизированное масло",
+      "hydrogenated vegetable fat"
+    ],
+    "category": "Масла",
+    "hazard": "HIGH",
+    "description": "Частичная гидрогенизация может приводить к образованию промышленных трансжиров; смотрите точную маркировку.",
+    "purpose": "Твёрдый жир, полученный гидрогенизацией.",
+    "kidsSafe": false,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  }
+]

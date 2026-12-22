@@ -1,0 +1,273 @@
+package ru.sostavscan.rf.camera
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Rect
+import android.graphics.YuvImage
+import android.graphics.ImageFormat
+import android.graphics.Matrix
+import java.io.ByteArrayOutputStream
+import android.os.SystemClock
+import androidx.camera.core.Camera
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageProxy
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import ru.sostavscan.rf.data.Additive
+import ru.sostavscan.rf.data.ControlProfile
+import ru.sostavscan.rf.data.FoundIngredient
+import ru.sostavscan.rf.data.IngredientMatcher
+import ru.sostavscan.rf.data.MatchStatus
+import ru.sostavscan.rf.data.NormalizedBox
+import ru.sostavscan.rf.ocr.OfflineRussianOcr
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+
+@Composable
+fun CameraScanner(
+    hasPermission: Boolean,
+    profile: ControlProfile,
+    additives: List<Additive>,
+    onScan: (String, List<FoundIngredient>) -> Unit,
+    onCameraReady: (Camera?) -> Unit,
+    onPreviewReady: (PreviewView?) -> Unit,
+    frozenBitmap: Bitmap?,
+    isFrozen: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val matcher = remember(additives) { IngredientMatcher(additives) }
+    val recognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
+    val russianOcr = remember(context) { OfflineRussianOcr(context) }
+    val executor = remember { Executors.newSingleThreadExecutor() }
+    val paused = remember { AtomicBoolean(isFrozen) }
+    var previewView by remember { mutableStateOf<PreviewView?>(null) }
+    val cameraProviderRef = remember { AtomicReference<ProcessCameraProvider?>(null) }
+
+    LaunchedEffect(isFrozen) { paused.set(isFrozen) }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            runCatching { cameraProviderRef.get()?.unbindAll() }
+            runCatching { recognizer.close() }
+            runCatching { russianOcr.close() }
+            executor.shutdown()
+            onCameraReady(null)
+            onPreviewReady(null)
+        }
+    }
+
+    Box(modifier = modifier.background(Color(0xFF11161B))) {
+        if (isFrozen && frozenBitmap != null) {
+            Image(
+                bitmap = frozenBitmap.asImageBitmap(),
+                contentDescription = "Замороженный кадр этикетки",
+                modifier = Modifier.fillMaxSize()
+            )
+        } else if (hasPermission) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { ctx ->
+                    PreviewView(ctx).also { view ->
+                        view.scaleType = PreviewView.ScaleType.FILL_CENTER
+                        view.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                        previewView = view
+                        onPreviewReady(view)
+                    }
+                },
+                update = { view ->
+                    previewView = view
+                    onPreviewReady(view)
+                }
+            )
+            LaunchedEffect(previewView, lifecycleOwner, hasPermission, profile) {
+                val view = previewView ?: return@LaunchedEffect
+                val providerFuture = ProcessCameraProvider.getInstance(context)
+                providerFuture.addListener({
+                    runCatching {
+                        val provider = providerFuture.get()
+                        cameraProviderRef.set(provider)
+                        provider.unbindAll()
+                        val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
+                        val analysis = ImageAnalysis.Builder()
+                            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                            .build()
+                        var lastFrameAt = 0L
+                        analysis.setAnalyzer(executor) { proxy ->
+                            if (paused.get()) {
+                                proxy.close()
+                            } else {
+                                val now = SystemClock.elapsedRealtime()
+                                if (now - lastFrameAt < 450L) {
+                                    proxy.close()
+                                } else {
+                                    lastFrameAt = now
+                                    processFrame(proxy, recognizer, russianOcr, matcher, profile, onScan)
+                                }
+                            }
+                        }
+                        val camera = provider.bindToLifecycle(
+                            lifecycleOwner,
+                            CameraSelector.DEFAULT_BACK_CAMERA,
+                            preview,
+                            analysis
+                        )
+                        onCameraReady(camera)
+                    }
+                }, ContextCompat.getMainExecutor(context))
+            }
+        } else {
+            // Permission affordance is rendered by the parent.
+        }
+
+        if (isFrozen) {
+            Canvas(Modifier.fillMaxSize()) { /* Frozen state intentionally keeps the overlay stable. */ }
+        }
+    }
+}
+
+private fun processFrame(
+    proxy: ImageProxy,
+    recognizer: com.google.mlkit.vision.text.TextRecognizer,
+    russianOcr: OfflineRussianOcr,
+    matcher: IngredientMatcher,
+    profile: ControlProfile,
+    onScan: (String, List<FoundIngredient>) -> Unit
+) {
+    val mediaImage = proxy.image
+    if (mediaImage == null) {
+        proxy.close()
+        return
+    }
+    val input = InputImage.fromMediaImage(mediaImage, proxy.imageInfo.rotationDegrees)
+    // Tesseract handles Cyrillic locally; ML Kit remains useful for Latin-script E-codes.
+    val russianText = imageProxyToBitmap(proxy)?.let(russianOcr::recognize).orEmpty()
+    val width = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.width else proxy.height
+    val height = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.height else proxy.width
+    recognizer.process(input)
+        .addOnSuccessListener { result ->
+            val rawText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\n")
+            val mlKitFound = buildFound(result.textBlocks.flatMap { it.lines }, width, height, matcher, profile)
+            val russianFound = russianText.lineSequence()
+                .flatMap { matcher.findMatches(it, profile).asSequence() }
+                .map { FoundIngredient(it, null) }
+                .toList()
+            onScan(rawText, (mlKitFound + russianFound).distinctBy { it.match.additive.id })
+        }
+        .addOnCompleteListener { proxy.close() }
+}
+
+/** Converts YUV_420_888 ImageProxy to a Bitmap without network or external services. */
+private fun imageProxyToBitmap(proxy: ImageProxy): Bitmap? {
+    return try {
+        val width = proxy.width
+        val height = proxy.height
+        val yPlane = proxy.planes[0]
+        val uPlane = proxy.planes[1]
+        val vPlane = proxy.planes[2]
+        val nv21 = ByteArray(width * height * 3 / 2)
+        var outputOffset = 0
+        for (row in 0 until height) {
+            val rowOffset = row * yPlane.rowStride
+            for (col in 0 until width) {
+                nv21[outputOffset++] = yPlane.buffer.get(rowOffset + col * yPlane.pixelStride)
+            }
+        }
+        val chromaHeight = height / 2
+        val chromaWidth = width / 2
+        for (row in 0 until chromaHeight) {
+            for (col in 0 until chromaWidth) {
+                val vIndex = row * vPlane.rowStride + col * vPlane.pixelStride
+                val uIndex = row * uPlane.rowStride + col * uPlane.pixelStride
+                nv21[outputOffset++] = vPlane.buffer.get(vIndex)
+                nv21[outputOffset++] = uPlane.buffer.get(uIndex)
+            }
+        }
+        val jpeg = ByteArrayOutputStream()
+        YuvImage(nv21, ImageFormat.NV21, width, height, null)
+            .compressToJpeg(Rect(0, 0, width, height), 82, jpeg)
+        val decoded = BitmapFactory.decodeByteArray(jpeg.toByteArray(), 0, jpeg.size()) ?: return null
+        val rotation = proxy.imageInfo.rotationDegrees
+        if (rotation == 0) decoded else {
+            val matrix = Matrix().apply { postRotate(rotation.toFloat()) }
+            Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true).also {
+                if (it !== decoded) decoded.recycle()
+            }
+        }
+    } catch (_: Exception) {
+        null
+    }
+}
+
+internal fun buildFound(
+    lines: List<com.google.mlkit.vision.text.Text.Line>,
+    width: Int,
+    height: Int,
+    matcher: IngredientMatcher,
+    profile: ControlProfile
+): List<FoundIngredient> {
+    if (width <= 0 || height <= 0) return emptyList()
+    return lines.flatMap { line ->
+        val bounds: Rect? = line.boundingBox
+        matcher.findMatches(line.text, profile).map { match ->
+            val normalized = bounds?.let {
+                NormalizedBox(
+                    left = (it.left.toFloat() / width).coerceIn(0f, 1f),
+                    top = (it.top.toFloat() / height).coerceIn(0f, 1f),
+                    right = (it.right.toFloat() / width).coerceIn(0f, 1f),
+                    bottom = (it.bottom.toFloat() / height).coerceIn(0f, 1f)
+                )
+            }
+            FoundIngredient(match, normalized)
+        }
+    }.distinctBy { it.match.additive.id }
+}
+
+@Composable
+fun IngredientOverlay(found: List<FoundIngredient>, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.fillMaxSize()) {
+        found.forEach { item ->
+            val box = item.bounds ?: return@forEach
+            val color = when (item.match.status) {
+                MatchStatus.SAFE -> Color(0xFF00E676)
+                MatchStatus.CAUTION -> Color(0xFFFFB300)
+                MatchStatus.AVOID -> Color(0xFFFF5252)
+            }
+            drawRect(
+                color = color,
+                topLeft = Offset(box.left * size.width, box.top * size.height),
+                size = Size((box.right - box.left) * size.width, (box.bottom - box.top) * size.height),
+                style = Stroke(width = 3.5f)
+            )
+        }
+    }
+}

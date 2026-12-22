@@ -1,0 +1,54 @@
+package ru.sostavscan.rf.data
+
+
+data class Additive(
+    val id: String,
+    val code: String,
+    val name: String,
+    val synonyms: List<String>,
+    val category: String,
+    val hazard: String,
+    val description: String,
+    val purpose: String,
+    val kidsSafe: Boolean,
+    val isHalal: Boolean,
+    val isVegan: Boolean,
+    val hasSugar: Boolean,
+    val isAllergen: Boolean
+)
+
+data class ControlProfile(
+    val kidsControl: Boolean = false,
+    val halalControl: Boolean = false,
+    val noAddedSugar: Boolean = false,
+    val allergenControl: Boolean = false
+)
+
+enum class MatchStatus { SAFE, CAUTION, AVOID }
+
+data class IngredientMatch(
+    val additive: Additive,
+    val status: MatchStatus,
+    val reason: String? = null
+)
+
+data class NormalizedBox(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float
+)
+
+data class FoundIngredient(
+    val match: IngredientMatch,
+    val bounds: NormalizedBox?
+)
+
+data class ScanHistoryEntry(
+    val id: Long,
+    val scannedAt: Long,
+    val rawText: String,
+    val matchedNames: List<String>,
+    val verdict: String,
+    val listType: String? = null
+)

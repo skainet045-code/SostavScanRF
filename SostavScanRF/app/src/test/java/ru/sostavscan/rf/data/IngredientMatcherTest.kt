@@ -1,0 +1,59 @@
+package ru.sostavscan.rf.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class IngredientMatcherTest {
+    private val sample = listOf(
+        Additive("e621", "E621", "Глутамат натрия", listOf("глутамат", "мононатриевый глутамат", "msg"), "Усилитель вкуса", "MEDIUM", "Описание", "Усиливает умами", false, true, true, false, false),
+        Additive("e250", "E250", "Нитрит натрия", listOf("нитрит натрия", "натрия нитрит"), "Консервант", "HIGH", "Описание", "Консервант", false, false, true, false, false),
+        Additive("e120", "E120", "Кармин", listOf("кошениль", "карминовая кислота"), "Краситель", "MEDIUM", "Описание", "Краситель", true, false, false, false, false),
+        Additive("sugar", "", "Сахар", listOf("сахароза", "тростниковый сахар"), "Сахара", "HIGH", "Описание", "Подсластитель", false, true, true, true, false)
+    )
+    private val matcher = IngredientMatcher(sample)
+
+    @Test fun findsLatinECode() {
+        assertEquals("e621", matcher.findMatches("Состав: E621", ControlProfile()).single().additive.id)
+    }
+
+    @Test fun findsCyrillicECodeAndSeparators() {
+        assertEquals("e621", matcher.findMatches("усилитель вкуса Е-621", ControlProfile()).single().additive.id)
+        assertEquals("e621", matcher.findMatches("усилитель вкуса Е 621", ControlProfile()).single().additive.id)
+    }
+
+    @Test fun findsRussianSynonyms() {
+        assertEquals("e621", matcher.findMatches("Содержит глутамат натрия.", ControlProfile()).single().additive.id)
+        assertEquals("e120", matcher.findMatches("краситель кошениль", ControlProfile()).single().additive.id)
+    }
+
+    @Test fun kidsProfileMarksE621AndE250AsAvoid() {
+        val found = matcher.findMatches("E621, E250", ControlProfile(kidsControl = true))
+        assertTrue(found.all { it.status == MatchStatus.AVOID && it.reason != null })
+    }
+
+    @Test fun halalProfileMarksCarmineAsAvoid() {
+        val found = matcher.findMatches("E120", ControlProfile(halalControl = true))
+        assertEquals(MatchStatus.AVOID, found.single().status)
+    }
+
+    @Test fun sugarProfileMarksSugarSynonymAsAvoid() {
+        val found = matcher.findMatches("сахароза", ControlProfile(noAddedSugar = true))
+        assertEquals(MatchStatus.AVOID, found.single().status)
+        assertTrue(found.single().reason!!.contains("сахар", ignoreCase = true))
+    }
+
+
+    @Test fun handlesSmallOcrTyposInRussianNames() {
+        assertEquals("e621", matcher.findMatches("содержит глутамат натриа", ControlProfile()).single().additive.id)
+    }
+
+    @Test fun searchNormalizesCyrillicEAndCodeSeparators() {
+        assertEquals("e621", matcher.search("Е-621").single().id)
+        assertEquals("e621", matcher.search("e 621").single().id)
+    }
+
+    @Test fun normalizesCyrillicAndLatinLetters() {
+        assertEquals(matcher.normalize("Е-621"), matcher.normalize("E 621"))
+    }
+}

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">СоставСкан: Е-шки и Аллергены</string>
+    <string name="scanner">Сканер</string>
+    <string name="directory">Справочник</string>
+    <string name="history">История</string>
+    <string name="filters">Мои фильтры</string>
+    <string name="camera_permission_title">Нужен доступ к камере</string>
+    <string name="camera_permission_text">Камера нужна, чтобы распознавать состав на упаковке. Фото обрабатываются на устройстве.</string>
+</resources>

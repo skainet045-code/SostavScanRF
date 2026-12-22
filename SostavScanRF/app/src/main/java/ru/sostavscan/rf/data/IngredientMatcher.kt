@@ -1,0 +1,113 @@
+package ru.sostavscan.rf.data
+
+import java.util.Locale
+import kotlin.math.min
+
+/** Offline ingredient matcher. Handles Cyrillic E/Latin E, separators, aliases and small OCR typos. */
+class IngredientMatcher(private val additives: List<Additive>) {
+    fun normalize(input: String): String = input
+        .uppercase(Locale.ROOT)
+        .replace('Ё', 'Е')
+        .replace('Е', 'E')
+        .replace('—', '-')
+        .replace('–', '-')
+        .replace(Regex("[\u00A0\t\r\n]+"), " ")
+        .replace(Regex("[^A-ZА-Я0-9]+"), " ")
+        .trim()
+        .replace(Regex("\\s+"), " ")
+
+    fun search(query: String): List<Additive> {
+        val normalized = normalize(query)
+        if (normalized.isBlank()) return emptyList()
+        val code = extractCode(normalized)
+        return additives.filter { additive ->
+            (code != null && normalizeCode(additive.code) == code) ||
+                sequenceOf(additive.name).plus(additive.synonyms.asSequence()).any { alias ->
+                    val normalizedAlias = normalize(alias)
+                    normalizedAlias.contains(normalized) || normalized.contains(normalizedAlias)
+                }
+        }.distinctBy { it.id }
+    }
+
+    fun findMatches(text: String, profile: ControlProfile = ControlProfile()): List<IngredientMatch> {
+        if (text.isBlank()) return emptyList()
+        val normalized = normalize(text)
+        val found = linkedMapOf<String, Additive>()
+        val codes = Regex("(?<![A-Z0-9])E\\s*[- ]?\\s*0*(\\d{3,4}[A-Z]?)(?!\\d)").findAll(normalized)
+            .map { "E" + it.groupValues[1] }
+            .toSet()
+        additives.forEach { additive ->
+            val additiveCode = normalizeCode(additive.code)
+            if (additiveCode.isNotBlank() && additiveCode in codes) found[additive.id] = additive
+        }
+
+        val paddedText = " $normalized "
+        additives.forEach { additive ->
+            val aliases = sequenceOf(additive.name).plus(additive.synonyms.asSequence())
+            val matched = aliases.any { alias ->
+                val candidate = normalize(alias)
+                candidate.length >= 3 && (
+                    paddedText.contains(" $candidate ") ||
+                        (candidate.length >= 7 && fuzzyPhraseMatch(normalized, candidate))
+                    )
+            }
+            if (matched) found[additive.id] = additive
+        }
+        return found.values.map { evaluate(it, profile) }
+            .sortedWith(compareBy<IngredientMatch> { it.status.ordinal }.thenBy { it.additive.code }.thenBy { it.additive.name })
+    }
+
+    fun evaluate(additive: Additive, profile: ControlProfile): IngredientMatch {
+        val reason = when {
+            profile.kidsControl && !additive.kidsSafe -> "Не рекомендуется профилем детского контроля"
+            profile.halalControl && !additive.isHalal -> "Происхождение не подтверждено как халяль"
+            profile.noAddedSugar && additive.hasSugar -> "Содержит сахар или сахарный ингредиент"
+            profile.allergenControl && additive.isAllergen -> "Компонент из списка аллергенов"
+            else -> null
+        }
+        val status = when {
+            reason != null -> MatchStatus.AVOID
+            additive.hazard.equals("HIGH", ignoreCase = true) -> MatchStatus.AVOID
+            additive.hazard.equals("MEDIUM", ignoreCase = true) -> MatchStatus.CAUTION
+            else -> MatchStatus.SAFE
+        }
+        return IngredientMatch(additive, status, reason)
+    }
+
+    private fun extractCode(normalized: String): String? {
+        val match = Regex("(?:^|\\s)E\\s*-?\\s*0*(\\d{3,4}[A-Z]?)(?:$|\\s)").find(normalized) ?: return null
+        return "E" + match.groupValues[1]
+    }
+
+    private fun normalizeCode(code: String): String = normalize(code).replace(" ", "").replace("-", "")
+
+    private fun fuzzyPhraseMatch(haystack: String, phrase: String): Boolean {
+        if (haystack.contains(phrase)) return true
+        val phraseWords = phrase.split(' ').filter(String::isNotBlank)
+        if (phraseWords.isEmpty()) return false
+        val tokens = haystack.split(' ').filter(String::isNotBlank)
+        // Require every word in a multi-word alias to match. Matching just one
+        // common token (for example, "натрия") creates false positives between additives.
+        return phraseWords.all { expected ->
+            expected.length >= 6 && tokens.any { token ->
+                token.length >= 6 && min(expected.length, token.length) >= 6 && levenshteinAtMostOne(expected, token)
+            }
+        }
+    }
+
+    private fun levenshteinAtMostOne(a: String, b: String): Boolean {
+        if (kotlin.math.abs(a.length - b.length) > 1) return false
+        var i = 0
+        var j = 0
+        var edits = 0
+        while (i < a.length && j < b.length) {
+            if (a[i] == b[j]) { i++; j++ } else {
+                edits++
+                if (edits > 1) return false
+                if (a.length > b.length) i++ else if (b.length > a.length) j++ else { i++; j++ }
+            }
+        }
+        if (i < a.length || j < b.length) edits++
+        return edits <= 1
+    }
+}
