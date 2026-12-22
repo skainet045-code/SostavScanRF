@@ -97,6 +97,7 @@ import ru.sostavscan.rf.data.ScanHistoryEntry
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 
 private enum class MainTab(val label: String) { SCAN("Сканер"), DIRECTORY("Справочник"), HISTORY("История"), FILTERS("Фильтры") }
 
@@ -332,7 +333,16 @@ private fun ScannerTab(
     val recognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     val russianOcr = remember(context) { OfflineRussianOcr(context) }
     val galleryOcrExecutor = remember { java.util.concurrent.Executors.newSingleThreadExecutor() }
-    DisposableEffect(Unit) { onDispose { galleryOcrExecutor.shutdown(); russianOcr.close(); recognizer.close() } }
+    val screenDisposed = remember { AtomicBoolean(false) }
+    DisposableEffect(Unit) {
+        screenDisposed.set(false)
+        onDispose {
+            screenDisposed.set(true)
+            galleryOcrExecutor.shutdownNow()
+            russianOcr.close()
+            recognizer.close()
+        }
+    }
 
     val galleryPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
@@ -345,39 +355,51 @@ private fun ScannerTab(
                 scanSaved = false
                 showTextEditor = false
                 val input = InputImage.fromBitmap(bitmap, 0)
-                galleryOcrExecutor.execute {
-                    val russianText = runCatching { russianOcr.recognize(bitmap) }.getOrDefault("")
-                    recognizer.process(input)
-                    .addOnSuccessListener { result ->
-                        val fullText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\n")
-                        val galleryMatcher = IngredientMatcher(additives)
-                        val foundItems = result.textBlocks.flatMap { it.lines }.flatMap { line ->
-                            val rect = line.boundingBox
-                            val matches = galleryMatcher.findMatches(line.text, profile)
-                            matches.map { match ->
-                                val box = rect?.let {
-                                    ru.sostavscan.rf.data.NormalizedBox(
-                                        (it.left.toFloat() / bitmap.width).coerceIn(0f, 1f),
-                                        (it.top.toFloat() / bitmap.height).coerceIn(0f, 1f),
-                                        (it.right.toFloat() / bitmap.width).coerceIn(0f, 1f),
-                                        (it.bottom.toFloat() / bitmap.height).coerceIn(0f, 1f)
-                                    )
-                                }
-                                FoundIngredient(match, box)
+                runCatching {
+                    galleryOcrExecutor.execute {
+                        if (screenDisposed.get()) return@execute
+                        val russianText = runCatching { russianOcr.recognize(bitmap) }.getOrDefault("")
+                        if (screenDisposed.get()) return@execute
+                        val task = runCatching { recognizer.process(input) }.getOrNull()
+                        if (task == null) {
+                            if (!screenDisposed.get() && russianText.isNotBlank()) {
+                                val fallbackMatches = IngredientMatcher(additives).findMatches(russianText, profile)
+                                    .map { FoundIngredient(it, null) }
+                                rawTextForHistory = russianText
+                                editingText = russianText
+                                scanSaved = false
+                                onScan(russianText, fallbackMatches)
                             }
-                        }.distinctBy { it.match.additive.id }
-                        // Whole-label pass catches ingredient names split across OCR lines.
-                        val wholeTextFound = galleryMatcher.findMatches(fullText, profile)
-                            .map { FoundIngredient(it, null) }
-                        val allFound = (foundItems + wholeTextFound).distinctBy { it.match.additive.id }
-                        rawTextForHistory = fullText
-                        editingText = fullText
-                        scanSaved = false
-                        onScan(fullText, allFound)
-                    }
-                    .addOnFailureListener {
-                        // Keep the offline Russian OCR result usable if ML Kit fails.
-                        if (russianText.isNotBlank()) {
+                            return@execute
+                        }
+                        task.addOnSuccessListener { result ->
+                            if (screenDisposed.get()) return@addOnSuccessListener
+                            val fullText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\\n")
+                            val galleryMatcher = IngredientMatcher(additives)
+                            val foundItems = result.textBlocks.flatMap { it.lines }.flatMap { line ->
+                                val rect = line.boundingBox
+                                val matches = galleryMatcher.findMatches(line.text, profile)
+                                matches.map { match ->
+                                    val box = rect?.let {
+                                        ru.sostavscan.rf.data.NormalizedBox(
+                                            (it.left.toFloat() / bitmap.width).coerceIn(0f, 1f),
+                                            (it.top.toFloat() / bitmap.height).coerceIn(0f, 1f),
+                                            (it.right.toFloat() / bitmap.width).coerceIn(0f, 1f),
+                                            (it.bottom.toFloat() / bitmap.height).coerceIn(0f, 1f)
+                                        )
+                                    }
+                                    FoundIngredient(match, box)
+                                }
+                            }.distinctBy { it.match.additive.id }
+                            val wholeTextFound = galleryMatcher.findMatches(fullText, profile)
+                                .map { FoundIngredient(it, null) }
+                            val allFound = (foundItems + wholeTextFound).distinctBy { it.match.additive.id }
+                            rawTextForHistory = fullText
+                            editingText = fullText
+                            scanSaved = false
+                            onScan(fullText, allFound)
+                        }.addOnFailureListener {
+                            if (screenDisposed.get() || russianText.isBlank()) return@addOnFailureListener
                             val fallbackMatches = IngredientMatcher(additives).findMatches(russianText, profile)
                                 .map { FoundIngredient(it, null) }
                             rawTextForHistory = russianText
@@ -385,6 +407,11 @@ private fun ScannerTab(
                             scanSaved = false
                             onScan(russianText, fallbackMatches)
                         }
+                    }
+                }.onFailure {
+                    if (!screenDisposed.get()) {
+                        // The screen may be leaving while the gallery request is being queued.
+                        scanSaved = false
                     }
                 }
             }
