@@ -103,6 +103,22 @@ class IngredientMatcherTest {
         assertTrue(found.profileConflict)
     }
 
+    @Test fun veganProfileMarksAnimalOrUnverifiedOriginAsCautionNotDefiniteBan() {
+        val lowRiskAnimalOrigin = sample[2].copy(hazard = "LOW")
+        val found = IngredientMatcher(listOf(lowRiskAnimalOrigin))
+            .findMatches("E120", ControlProfile(veganControl = true)).single()
+        assertEquals(MatchStatus.CAUTION, found.status)
+        assertTrue(found.reason!!.contains("Веганский статус не подтверждён"))
+        assertTrue(found.profileConflict)
+    }
+
+    @Test fun veganProfileDoesNotFlagPlantBasedIngredients() {
+        val found = matcher.findMatches("E621", ControlProfile(veganControl = true)).single()
+        assertEquals(MatchStatus.CAUTION, found.status) // Base MEDIUM hazard remains; vegan profile adds no conflict.
+        assertTrue(found.reason!!.contains("осторожности"))
+        assertEquals(false, found.profileConflict)
+    }
+
     @Test fun sugarIsNotGeneralFoodSafetyHazardWithoutSugarProfile() {
         val found = matcher.findMatches("сахароза", ControlProfile()).single()
         assertEquals(MatchStatus.SAFE, found.status)
