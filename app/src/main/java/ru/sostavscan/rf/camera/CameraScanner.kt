@@ -8,7 +8,7 @@ import android.graphics.ImageFormat
 import android.graphics.Matrix
 import java.io.ByteArrayOutputStream
 import android.os.SystemClock
-import androidx.annotation.SuppressLint
+import android.annotation.SuppressLint
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
