@@ -13,6 +13,51 @@ class IngredientMatcherTest {
     )
     private val matcher = IngredientMatcher(sample)
 
+    @Test fun recognizesOcrConfusableCharactersInsideECode() {
+        assertEquals("e621", matcher.findMatches("Еб21", ControlProfile()).single().additive.id)
+    }
+
+    @Test fun recognizesCyrillicZeAsThreeInECode() {
+        val e330 = sample.first().copy(id = "e330", code = "E330", name = "Лимонная кислота")
+        assertEquals("e330", IngredientMatcher(listOf(e330)).findMatches("EЗ30", ControlProfile()).single().additive.id)
+    }
+
+    @Test fun validatesEntireBundledCatalogSchemaAndUniqueIdentifiers() {
+        val json = org.json.JSONArray(java.io.File("src/main/assets/additives_db.json").readText(Charsets.UTF_8))
+        val ids = mutableSetOf<String>()
+        val codes = mutableSetOf<String>()
+        for (index in 0 until json.length()) {
+            val item = json.getJSONObject(index)
+            for (field in listOf("id", "name", "category", "description", "purpose", "hazard"))
+                assertTrue("record $index missing $field", item.optString(field).isNotBlank())
+            assertTrue("duplicate id", ids.add(item.getString("id")))
+            val code = item.optString("code")
+            if (code.isNotBlank()) assertTrue("duplicate code $code", codes.add(code.uppercase()))
+            assertTrue(item.getJSONArray("synonyms").length() >= 0)
+            for (field in listOf("kidsSafe", "isHalal", "isVegan", "hasSugar", "isAllergen"))
+                assertTrue("record $index $field must be boolean", item.get(field) is Boolean)
+        }
+        assertTrue("catalog must contain at least 180 records", json.length() >= 180)
+    }
+
+    @Test fun databaseEntriesActivateHalalKidsSugarAndAllergenProfiles() {
+        val source = org.json.JSONArray(java.io.File("src/main/assets/additives_db.json").readText(Charsets.UTF_8))
+        val records = (0 until source.length()).map { i ->
+            val x = source.getJSONObject(i)
+            val synonyms = x.getJSONArray("synonyms")
+            Additive(x.getString("id"), x.optString("code"), x.getString("name"),
+                (0 until synonyms.length()).map { synonyms.getString(it) }, x.getString("category"),
+                x.getString("hazard"), x.getString("description"), x.getString("purpose"),
+                x.getBoolean("kidsSafe"), x.getBoolean("isHalal"), x.getBoolean("isVegan"),
+                x.getBoolean("hasSugar"), x.getBoolean("isAllergen"))
+        }
+        val realMatcher = IngredientMatcher(records)
+        assertEquals(MatchStatus.CAUTION, realMatcher.findMatches("E120", ControlProfile(halalControl = true)).single().status)
+        assertTrue(realMatcher.findMatches("E102", ControlProfile(kidsControl = true)).single().warning!!.contains("маркировке"))
+        assertEquals(MatchStatus.AVOID, realMatcher.findMatches("сахар", ControlProfile(noAddedSugar = true)).first().status)
+        assertTrue(realMatcher.findMatches("сухое молоко", ControlProfile(allergenControl = true)).any { it.status == MatchStatus.AVOID })
+    }
+
     @Test fun findsLatinECode() {
         assertEquals("e621", matcher.findMatches("Состав: E621", ControlProfile()).single().additive.id)
     }
