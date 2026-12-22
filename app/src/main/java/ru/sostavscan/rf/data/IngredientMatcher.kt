@@ -89,6 +89,9 @@ class IngredientMatcher(private val additives: List<Additive>) {
             if (profile.allergenControl && additive.isAllergen) {
                 add("Компонент из списка аллергенов")
             }
+            if (profile.veganControl && !additive.isVegan) {
+                add("Веганский статус не подтверждён: возможно животное или неопределённое происхождение; уточните у производителя")
+            }
         }
         val profileReason = profileReasons.joinToString("; ").ifBlank { null }
         val normalizedHazard = additive.hazard.trim().uppercase(Locale.ROOT)
@@ -105,7 +108,8 @@ class IngredientMatcher(private val additives: List<Additive>) {
         val status = when {
             definiteProfileConflict || normalizedHazard == "HIGH" -> MatchStatus.AVOID
             normalizedHazard == "MEDIUM" || kidsWarning != null || insufficientData ||
-                (profile.halalControl && !additive.isHalal) -> MatchStatus.CAUTION
+                (profile.halalControl && !additive.isHalal) ||
+                (profile.veganControl && !additive.isVegan) -> MatchStatus.CAUTION
             else -> MatchStatus.SAFE
         }
         return IngredientMatch(additive, status, profileReason ?: riskReason, kidsWarning, profileConflict = profileReason != null)
