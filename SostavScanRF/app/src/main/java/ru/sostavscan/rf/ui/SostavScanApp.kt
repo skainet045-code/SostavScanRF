@@ -432,13 +432,24 @@ private fun HistoryTab(
     onRepeat: (ScanHistoryEntry) -> Unit
 ) {
     var query by remember { mutableStateOf("") }
+    var selectedList by remember { mutableStateOf("Все") }
     var selectedEntry by remember { mutableStateOf<ScanHistoryEntry?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
-    val filtered = remember(history, query) {
-        if (query.isBlank()) history else history.filter { entry ->
-            entry.rawText.contains(query, ignoreCase = true) ||
+    val whiteCount = history.count { it.listType == "white" }
+    val blackCount = history.count { it.listType == "black" }
+    val filtered = remember(history, query, selectedList) {
+        history.filter { entry ->
+            val matchesQuery = query.isBlank() ||
+                entry.rawText.contains(query, ignoreCase = true) ||
                 entry.verdict.contains(query, ignoreCase = true) ||
                 entry.matchedNames.any { it.contains(query, ignoreCase = true) }
+            val matchesList = when (selectedList) {
+                "Можно брать" -> entry.listType == "white"
+                "Не брать" -> entry.listType == "black"
+                "Без метки" -> entry.listType == null
+                else -> true
+            }
+            matchesQuery && matchesList
         }
     }
 
@@ -446,7 +457,7 @@ private fun HistoryTab(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("История сканирований", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("${history.size} из 100 · хранится на устройстве", color = Color(0xFFA8B2BC))
+                Text("${history.size} из 100 · ${whiteCount} можно брать · ${blackCount} не брать", color = Color(0xFFA8B2BC))
             }
             if (history.isNotEmpty()) {
                 TextButton(onClick = { confirmClear = true }) { Text("Очистить") }
@@ -460,11 +471,21 @@ private fun HistoryTab(
             placeholder = { Text("Поиск по составу и найденным добавкам") },
             singleLine = true
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Все", "Можно брать", "Не брать", "Без метки").forEach { filter ->
+                FilterChip(
+                    selected = selectedList == filter,
+                    onClick = { selectedList = filter },
+                    label = { Text(filter) }
+                )
+            }
+        }
+        Text("Показано: ${filtered.size}", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(vertical = 8.dp))
         if (history.isEmpty()) {
             EmptyState("Здесь появятся ваши сканирования", "Наведите камеру на состав или выберите фото из галереи.")
         } else if (filtered.isEmpty()) {
-            EmptyState("Ничего не найдено", "Измените запрос поиска.")
+            EmptyState("Ничего не найдено", "Измените запрос или выберите другой фильтр.")
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 items(filtered, key = { it.id }) { entry ->
