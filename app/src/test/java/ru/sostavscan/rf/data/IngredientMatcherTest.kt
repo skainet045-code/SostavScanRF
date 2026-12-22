@@ -34,7 +34,7 @@ class IngredientMatcherTest {
             val code = item.optString("code")
             if (code.isNotBlank()) assertTrue("duplicate code $code", codes.add(code.uppercase()))
             assertTrue(item.getJSONArray("synonyms").length() >= 0)
-            for (field in listOf("kidsSafe", "isHalal", "isVegan", "hasSugar", "isAllergen"))
+            for (field in listOf("kidsSafe", "isHalal", "isVegan", "hasSugar", "isAllergen", "isHaram"))
                 assertTrue("record $index $field must be boolean", item.get(field) is Boolean)
         }
         assertTrue("catalog must contain at least 180 records", json.length() >= 180)
@@ -92,6 +92,14 @@ class IngredientMatcherTest {
         assertEquals(null, found.warning)
         assertTrue(found.reason!!.contains("повышенный уровень риска"))
         assertEquals(false, found.profileConflict)
+    }
+
+    @Test fun halalProfileFlagsPorkAsDefiniteForbiddenIngredient() {
+        val pork = Additive("pork", "", "Свинина", listOf("свиное мясо", "свиной жир", "бекон"), "Мясо", "LOW", "Описание", "Ингредиент", true, false, false, false, false, true)
+        val found = IngredientMatcher(listOf(pork)).findMatches("Состав: свинина, соль", ControlProfile(halalControl = true)).single()
+        assertEquals(MatchStatus.AVOID, found.status)
+        assertTrue(found.reason!!.contains("не являются халяль"))
+        assertTrue(found.profileConflict)
     }
 
     @Test fun halalProfileFlagsUnverifiedOriginWithoutClaimingItIsForbidden() {
