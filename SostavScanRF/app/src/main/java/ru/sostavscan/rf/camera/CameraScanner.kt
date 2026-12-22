@@ -169,22 +169,39 @@ private fun processFrame(
         return
     }
     val input = InputImage.fromMediaImage(mediaImage, proxy.imageInfo.rotationDegrees)
+    // A native OCR failure must never leave the ImageProxy open and stall CameraX.
     // Tesseract handles Cyrillic locally; ML Kit remains useful for Latin-script E-codes.
-    val russianText = imageProxyToBitmap(proxy)?.let(russianOcr::recognize).orEmpty()
+    val russianText = runCatching {
+        imageProxyToBitmap(proxy)?.let(russianOcr::recognize).orEmpty()
+    }.getOrDefault("")
     val width = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.width else proxy.height
     val height = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.height else proxy.width
-    recognizer.process(input)
-        .addOnSuccessListener { result ->
-            val rawText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\n")
-            val mlKitFound = buildFound(result.textBlocks.flatMap { it.lines }, width, height, matcher, profile)
-            // Run a second pass over the complete OCR text: ingredient names can
-            // wrap across physical label lines and must not disappear at line boundaries.
-            val wholeTextFound = matcher.findMatches(rawText, profile)
-                .map { FoundIngredient(it, null) }
-            // Keep the first (usually geometry-backed ML Kit) match for each additive.
-            onScan(rawText, (mlKitFound + wholeTextFound).distinctBy { it.match.additive.id })
+    val task = runCatching { recognizer.process(input) }.getOrElse {
+        if (russianText.isNotBlank()) {
+            val fallback = matcher.findMatches(russianText, profile).map { FoundIngredient(it, null) }
+            runCatching { onScan(russianText, fallback) }
         }
-        .addOnCompleteListener { proxy.close() }
+        proxy.close()
+        return
+    }
+    task.addOnSuccessListener { result ->
+        val rawText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\n")
+        val mlKitFound = buildFound(result.textBlocks.flatMap { it.lines }, width, height, matcher, profile)
+        // Run a second pass over the complete OCR text: ingredient names can
+        // wrap across physical label lines and must not disappear at line boundaries.
+        val wholeTextFound = matcher.findMatches(rawText, profile)
+            .map { FoundIngredient(it, null) }
+        // Keep the first (usually geometry-backed ML Kit) match for each additive.
+        runCatching { onScan(rawText, (mlKitFound + wholeTextFound).distinctBy { it.match.additive.id }) }
+    }.addOnFailureListener {
+        // Preserve the local Cyrillic result even if the ML Kit task fails.
+        if (russianText.isNotBlank()) {
+            val fallback = matcher.findMatches(russianText, profile).map { FoundIngredient(it, null) }
+            runCatching { onScan(russianText, fallback) }
+        }
+    }.addOnCompleteListener {
+        proxy.close()
+    }
 }
 
 /** Converts YUV_420_888 ImageProxy to a Bitmap without network or external services. */
