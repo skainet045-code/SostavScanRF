@@ -30,7 +30,7 @@ class LocalStorage(context: Context) {
     fun loadHistory(): List<ScanHistoryEntry> {
         val array = runCatching { JSONArray(prefs.getString("history", "[]")) }.getOrElse { JSONArray() }
         return buildList {
-            for (i in 0 until array.length()) {
+            for (i in 0 until minOf(array.length(), 100)) {
                 val item = array.optJSONObject(i) ?: continue
                 val names = item.optJSONArray("matchedNames") ?: JSONArray()
                 runCatching {
@@ -38,12 +38,14 @@ class LocalStorage(context: Context) {
                     ScanHistoryEntry(
                         id = item.optLong("id").takeIf { it > 0L } ?: return@runCatching null,
                         scannedAt = item.optLong("scannedAt").takeIf { it > 0L } ?: return@runCatching null,
-                        rawText = item.optString("rawText").takeIf { it != "null" } ?: "",
-                        matchedNames = (0 until names.length()).map { names.optString(it) }.filter { it != "null" },
-                        verdict = item.optString("verdict").takeIf { it != "null" } ?: "Оценка не сохранена",
-                        listType = item.optString("listType").takeIf { it.isNotBlank() && it != "null" },
-                        matchedDetails = (0 until details.length()).map { details.optString(it) }.filter { it != "null" },
-                        profileSummary = item.optString("profileSummary").takeIf { it != "null" } ?: ""
+                        rawText = item.optString("rawText").takeIf { it != "null" }?.take(MAX_RAW_TEXT_LENGTH) ?: "",
+                        matchedNames = (0 until minOf(names.length(), 100))
+                            .map { names.optString(it).take(180) }.filter { it != "null" },
+                        verdict = item.optString("verdict").takeIf { it != "null" }?.take(500) ?: "Оценка не сохранена",
+                        listType = item.optString("listType").takeIf { it.isNotBlank() && it != "null" }?.take(40),
+                        matchedDetails = (0 until minOf(details.length(), 100))
+                            .map { details.optString(it).take(1200) }.filter { it != "null" },
+                        profileSummary = item.optString("profileSummary").takeIf { it != "null" }?.take(250) ?: ""
                     )
                 }.getOrNull()?.let(::add)
             }
