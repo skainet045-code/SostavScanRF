@@ -127,7 +127,12 @@ fun SostavScanApp() {
     fun persistScan(text: String, items: List<FoundIngredient>) {
         if (text.isBlank() && items.isEmpty()) return
         val unique = items.distinctBy { it.match.additive.id }
-        val verdict = if (unique.isEmpty()) "Совпадений не найдено" else "Найдено ${unique.size} компонентов"
+        val verdict = when {
+            unique.isEmpty() -> "Совпадений не найдено"
+            unique.any { it.match.status == MatchStatus.AVOID } -> "Есть компоненты с высоким риском или конфликтом профиля"
+            unique.any { it.match.status == MatchStatus.CAUTION } -> "Есть компоненты, требующие внимания"
+            else -> "Найден только низкий риск по справочнику"
+        }
         val profileSummary = buildList {
             if (profile.kidsControl) add("Детский контроль")
             if (profile.halalControl) add("Халяль")
@@ -139,6 +144,7 @@ fun SostavScanApp() {
             buildString {
                 append(match.additive.name)
                 match.additive.code.takeIf { it.isNotBlank() }?.let { append(" ($it)") }
+                match.additive.id.takeIf { it.isNotBlank() }?.let { append(" [ID: $it]") }
                 append(" — ")
                 append(when (match.status) {
                     MatchStatus.SAFE -> "НИЗКИЙ РИСК"
@@ -148,6 +154,14 @@ fun SostavScanApp() {
                 match.reason?.takeIf { it.isNotBlank() }?.let { append(". Основание: $it") }
                 match.warning?.takeIf { it.isNotBlank() }?.let { append(". Предупреждение: $it") }
                 if (match.profileConflict) append(". Конфликт с профилем")
+                append(". Категория: ${match.additive.category}")
+                append(". Уровень справочника: ${when (match.additive.hazard.trim().uppercase(Locale.ROOT)) {
+                    "LOW" -> "низкий"
+                    "MEDIUM" -> "умеренный"
+                    "HIGH" -> "высокий"
+                    else -> "неизвестен"
+                }}")
+                match.additive.description.takeIf { it.isNotBlank() }?.let { append(". Описание: $it") }
                 match.additive.purpose.takeIf { it.isNotBlank() }?.let { append(". Назначение: $it") }
             }
         }
