@@ -614,7 +614,7 @@ private fun ResultRow(match: IngredientMatch, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(if (match.additive.code.isBlank()) match.additive.name else "${match.additive.code} · ${match.additive.name}", fontWeight = FontWeight.SemiBold)
-            Text(match.reason ?: match.additive.purpose, color = Color(0xFF8F9AA4), style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(listOfNotNull(match.reason, match.warning, match.additive.purpose).firstOrNull().orEmpty(), color = Color(0xFF8F9AA4), style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         StatusBadge(match.status)
     }
@@ -642,6 +642,12 @@ private fun AdditiveDetails(additive: Additive, onDismiss: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 StatusBadge(hazardToStatus(additive.hazard))
+                Text("Основание оценки: ${when (additive.hazard.trim().uppercase(Locale.ROOT)) {
+                    "LOW" -> "низкий уровень в справочнике"
+                    "MEDIUM" -> "умеренный уровень; важны количество и частота"
+                    "HIGH" -> "повышенный уровень в справочнике"
+                    else -> "недостаточно подтверждённых данных"
+                }}", color = Color(0xFFB8C2CB))
                 if (additive.hazard.trim().uppercase(Locale.ROOT) !in setOf("LOW", "MEDIUM", "HIGH")) {
                     Text("Оценка ограничена: в справочнике нет подтверждённых данных об уровне риска. Это не означает, что компонент безопасен.", color = Color(0xFFFFB300))
                 }
