@@ -80,7 +80,7 @@ class IngredientMatcher(private val additives: List<Additive>) {
             normalizedHazard == "MEDIUM" || kidsWarning != null || insufficientData -> MatchStatus.CAUTION
             else -> MatchStatus.SAFE
         }
-        return IngredientMatch(additive, status, profileReason ?: riskReason, kidsWarning)
+        return IngredientMatch(additive, status, profileReason ?: riskReason, kidsWarning, profileConflict = profileReason != null)
     }
 
     private fun extractCode(normalized: String): String? {
