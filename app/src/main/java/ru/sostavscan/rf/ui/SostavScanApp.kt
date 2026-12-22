@@ -92,6 +92,8 @@ import ru.sostavscan.rf.data.ControlProfile
 import ru.sostavscan.rf.data.FoundIngredient
 import ru.sostavscan.rf.data.IngredientMatcher
 import ru.sostavscan.rf.ocr.OfflineRussianOcr
+import ru.sostavscan.rf.ocr.extractLatinECodeText
+import ru.sostavscan.rf.ocr.mergeOcrText
 import ru.sostavscan.rf.data.IngredientMatch
 import ru.sostavscan.rf.data.LocalStorage
 import ru.sostavscan.rf.data.MatchStatus
@@ -374,11 +376,11 @@ private fun ScannerTab(
                         }
                         task.addOnSuccessListener { result ->
                             if (screenDisposed.get()) return@addOnSuccessListener
-                            val fullText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\n")
+                            val fullText = mergeOcrText(russianText, result.text)
                             val galleryMatcher = IngredientMatcher(additives)
                             val foundItems = result.textBlocks.flatMap { it.lines }.flatMap { line ->
                                 val rect = line.boundingBox
-                                val matches = galleryMatcher.findMatches(line.text, profile)
+                                val matches = galleryMatcher.findMatches(extractLatinECodeText(line.text), profile)
                                 matches.map { match ->
                                     val box = rect?.let {
                                         ru.sostavscan.rf.data.NormalizedBox(
