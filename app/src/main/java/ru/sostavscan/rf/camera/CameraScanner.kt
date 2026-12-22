@@ -8,8 +8,10 @@ import android.graphics.ImageFormat
 import android.graphics.Matrix
 import java.io.ByteArrayOutputStream
 import android.os.SystemClock
+import android.annotation.SuppressLint
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
@@ -51,6 +53,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
+@SuppressLint("UnsafeOptInUsageError") // The CameraX marker is accepted at the frame processor and its analyzer call site.
 @Composable
 fun CameraScanner(
     hasPermission: Boolean,
@@ -169,6 +172,7 @@ fun CameraScanner(
     }
 }
 
+@ExperimentalGetImage
 private fun processFrame(
     proxy: ImageProxy,
     recognizer: com.google.mlkit.vision.text.TextRecognizer,

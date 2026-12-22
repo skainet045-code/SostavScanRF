@@ -65,7 +65,7 @@
     ],
     "category": "Краситель",
     "hazard": "MEDIUM",
-    "description": "Не подходит веганам; халяль-статус зависит от стандарта и сертификации, поэтому отмечен консервативно.",
+    "description": "Кармин получают из насекомых кошенили; халяльный статус зависит от стандарта и сертификации.",
     "purpose": "Красный краситель из насекомых кошенили.",
     "kidsSafe": true,
     "isHalal": false,
@@ -1366,10 +1366,10 @@
     ],
     "category": "Увлажнитель",
     "hazard": "LOW",
-    "description": "Может быть растительного или животного происхождения; для строгого веганского/халяль контроля уточняйте источник.",
+    "description": "Глицерин может иметь растительное, животное или синтетическое происхождение; источник необходимо подтвердить.",
     "purpose": "Увлажнитель и носитель.",
     "kidsSafe": true,
-    "isHalal": true,
+    "isHalal": false,
     "isVegan": false,
     "hasSugar": false,
     "isAllergen": false
@@ -1404,7 +1404,7 @@
     ],
     "category": "Загуститель",
     "hazard": "LOW",
-    "description": "Не подходит веганам; халяль-статус определяется видом сырья и сертификацией.",
+    "description": "Желатин получают из коллагенсодержащего сырья; вид животного и халяльная сертификация должны быть подтверждены.",
     "purpose": "Желеобразователь из коллагена животного происхождения.",
     "kidsSafe": true,
     "isHalal": false,
@@ -1531,7 +1531,7 @@
     ],
     "category": "Эмульгатор",
     "hazard": "MEDIUM",
-    "description": "Сырьё может быть растительным или животным; для халяль/веган питания нужен ответ производителя.",
+    "description": "Жирные кислоты в моно- и диглицеридах могут иметь растительное или животное происхождение; источник требует проверки.",
     "purpose": "Эмульгатор для смешивания воды и жира.",
     "kidsSafe": true,
     "isHalal": false,
@@ -1983,7 +1983,7 @@
     ],
     "category": "Стабилизатор",
     "hazard": "MEDIUM",
-    "description": "Происхождение животное; не подходит веганам, а халяль-статус зависит от исходного сырья и сертификации.",
+    "description": "Костный фосфат может производиться из костного сырья животного происхождения; нужна проверка происхождения.",
     "purpose": "Минеральная добавка из костного сырья.",
     "kidsSafe": true,
     "isHalal": false,
@@ -2037,7 +2037,7 @@
     ],
     "category": "Улучшитель муки",
     "hazard": "MEDIUM",
-    "description": "Может иметь микробное или животное сырьё; проверяйте происхождение у производителя.",
+    "description": "L-цистеин может быть ферментационного или животного происхождения; происхождение необходимо уточнить.",
     "purpose": "Аминокислота-улучшитель теста.",
     "kidsSafe": true,
     "isHalal": false,
@@ -2061,7 +2061,10 @@
       "коричневый сахар",
       "бурый сахар",
       "сахарная пудра",
-      "пудра сахарная"
+      "пудра сахарная",
+      "сахарного песка",
+      "сахаром",
+      "сахарный"
     ],
     "category": "Сахара",
     "hazard": "LOW",
@@ -2085,7 +2088,8 @@
       "фруктозно-глюкозный сироп",
       "сироп глюкозы и фруктозы",
       "сироп глюкозы",
-      "кукурузный сироп с высоким содержанием фруктозы"
+      "кукурузный сироп с высоким содержанием фруктозы",
+      "глюкозо-фруктозный сироп"
     ],
     "category": "Сахара",
     "hazard": "LOW",
@@ -2104,7 +2108,8 @@
     "synonyms": [
       "фруктоза",
       "фруктовый сахар",
-      "фруктоза кристаллическая"
+      "фруктоза кристаллическая",
+      "фруктозы"
     ],
     "category": "Сахара",
     "hazard": "LOW",
@@ -2220,7 +2225,15 @@
       "молоко",
       "сухое молоко",
       "цельное молоко",
-      "молочный порошок"
+      "молочный порошок",
+      "молоко сухое",
+      "сухого молока",
+      "молочный",
+      "молочная",
+      "молочное",
+      "молочного",
+      "молочную",
+      "молочные"
     ],
     "category": "Аллерген",
     "hazard": "HIGH",
@@ -2240,7 +2253,12 @@
       "сыворотка",
       "сухая сыворотка",
       "сывороточный порошок",
-      "whey"
+      "whey",
+      "сывороточный",
+      "сывороточная",
+      "сывороточное",
+      "сыворотки",
+      "сыворотку"
     ],
     "category": "Аллерген",
     "hazard": "HIGH",
@@ -2278,7 +2296,12 @@
     "synonyms": [
       "глютен",
       "клейковина",
-      "пшеничный глютен"
+      "пшеничный глютен",
+      "пшеничной муки",
+      "пшеничную муку",
+      "пшеничный",
+      "пшеничная",
+      "пшеничное"
     ],
     "category": "Аллерген",
     "hazard": "HIGH",
@@ -2318,7 +2341,9 @@
       "соя",
       "соевый белок",
       "изолят соевого белка",
-      "соевая мука"
+      "соевая мука",
+      "лецитин соевый",
+      "soy lecithin"
     ],
     "category": "Аллерген",
     "hazard": "HIGH",
@@ -2688,6 +2713,725 @@
     "kidsSafe": false,
     "isHalal": true,
     "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-200",
+    "code": "",
+    "name": "Кукурузный крахмал",
+    "synonyms": [
+      "крахмал кукурузный",
+      "corn starch"
+    ],
+    "category": "Крахмалы",
+    "hazard": "LOW",
+    "description": "Крахмал из кукурузы; обычно не содержит глютен, но возможны следы перекрёстного загрязнения.",
+    "purpose": "Загуститель",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-201",
+    "code": "",
+    "name": "Картофельный крахмал",
+    "synonyms": [
+      "крахмал картофельный",
+      "potato starch"
+    ],
+    "category": "Крахмалы",
+    "hazard": "LOW",
+    "description": "Крахмал из картофеля; используется для загущения и текстуры.",
+    "purpose": "Загуститель",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-202",
+    "code": "",
+    "name": "Рисовая мука",
+    "synonyms": [
+      "мука рисовая",
+      "rice flour"
+    ],
+    "category": "Злаки",
+    "hazard": "LOW",
+    "description": "Мука из риса; естественно не содержит глютен, но проверяйте отсутствие примесей.",
+    "purpose": "Основа теста",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-203",
+    "code": "",
+    "name": "Кукурузная мука",
+    "synonyms": [
+      "мука кукурузная",
+      "corn flour"
+    ],
+    "category": "Злаки",
+    "hazard": "LOW",
+    "description": "Мука из кукурузы; возможны следы других злаков на производстве.",
+    "purpose": "Основа теста",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-204",
+    "code": "",
+    "name": "Ржаная закваска",
+    "synonyms": [
+      "закваска ржаная",
+      "rye starter"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Из ржи; содержит глютеновые белки.",
+    "purpose": "Ферментация теста",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-205",
+    "code": "",
+    "name": "Пшеничная закваска",
+    "synonyms": [
+      "закваска пшеничная",
+      "wheat starter"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Из пшеницы; содержит глютен.",
+    "purpose": "Ферментация теста",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-206",
+    "code": "",
+    "name": "Ячменная мука",
+    "synonyms": [
+      "мука ячменная",
+      "barley flour"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Ячмень содержит глютен; не подходит при целиакии.",
+    "purpose": "Основа выпечки",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-207",
+    "code": "",
+    "name": "Солодовый экстракт",
+    "synonyms": [
+      "экстракт солода",
+      "malt extract"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Часто производится из ячменя и может содержать глютен.",
+    "purpose": "Вкусовая добавка",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-208",
+    "code": "",
+    "name": "Сухое кокосовое молоко",
+    "synonyms": [
+      "кокосовое молоко порошок",
+      "coconut milk powder"
+    ],
+    "category": "Ингредиенты",
+    "hazard": "LOW",
+    "description": "Растительный продукт; проверяйте состав на добавленные сахара и возможные следы аллергенов.",
+    "purpose": "Молочная альтернатива",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-209",
+    "code": "",
+    "name": "Сухое соевое молоко",
+    "synonyms": [
+      "соевый напиток порошок",
+      "soy milk powder"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Из сои; относится к аллергенам сои.",
+    "purpose": "Растительный белковый напиток",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-210",
+    "code": "",
+    "name": "Сухое овсяное молоко",
+    "synonyms": [
+      "овсяный напиток порошок",
+      "oat milk powder"
+    ],
+    "category": "Злаки",
+    "hazard": "LOW",
+    "description": "Овсяный продукт; возможно загрязнение глютеном при производстве.",
+    "purpose": "Растительная альтернатива",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-211",
+    "code": "",
+    "name": "Сливочное масло",
+    "synonyms": [
+      "масло сливочное",
+      "butter"
+    ],
+    "category": "Молочные продукты",
+    "hazard": "LOW",
+    "description": "Молочный продукт; содержит молочные белки в небольших количествах.",
+    "purpose": "Жировая основа",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-212",
+    "code": "",
+    "name": "Сливочный порошок",
+    "synonyms": [
+      "порошок сливочный",
+      "cream powder"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Содержит белки молока; значим при аллергии на молоко.",
+    "purpose": "Молочный ингредиент",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-213",
+    "code": "",
+    "name": "Сухое пахтовое молоко",
+    "synonyms": [
+      "пахта сухая",
+      "buttermilk powder"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Содержит молочные белки и не подходит при аллергии на белки молока.",
+    "purpose": "Молочный ингредиент",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-214",
+    "code": "",
+    "name": "Молочный жир",
+    "synonyms": [
+      "жир молочный",
+      "milk fat"
+    ],
+    "category": "Молочные продукты",
+    "hazard": "LOW",
+    "description": "Жир молочного происхождения; при аллергии уточняйте остаточное содержание белков у производителя.",
+    "purpose": "Жировая фаза",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-215",
+    "code": "",
+    "name": "Лактальбумин",
+    "synonyms": [
+      "альбумин молочный",
+      "lactalbumin"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Белок молочной сыворотки; может вызывать реакцию при аллергии на молоко.",
+    "purpose": "Белковый компонент",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-216",
+    "code": "",
+    "name": "Лактоглобулин",
+    "synonyms": [
+      "бета лактоглобулин",
+      "beta lactoglobulin"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Сывороточный белок молока; значим при аллергии на молочный белок.",
+    "purpose": "Белковый компонент",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-217",
+    "code": "",
+    "name": "Пшеничный зародыш",
+    "synonyms": [
+      "зародыши пшеницы",
+      "wheat germ"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Содержит белки пшеницы и глютеновые следы.",
+    "purpose": "Зерновой ингредиент",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-218",
+    "code": "",
+    "name": "Спельта",
+    "synonyms": [
+      "полба",
+      "spelt",
+      "мука из полбы"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Разновидность пшеницы; содержит глютен.",
+    "purpose": "Зерновой ингредиент",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-219",
+    "code": "",
+    "name": "Тритикале",
+    "synonyms": [
+      "triticale",
+      "пшенично ржаной гибрид"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Гибрид пшеницы и ржи; содержит глютен.",
+    "purpose": "Зерновой ингредиент",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-220",
+    "code": "",
+    "name": "Кунжутное масло",
+    "synonyms": [
+      "масло кунжутное",
+      "sesame oil"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Получают из кунжута; при аллергии учитывайте маркировку и степень очистки.",
+    "purpose": "Растительное масло",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-221",
+    "code": "",
+    "name": "Горчичное масло",
+    "synonyms": [
+      "масло горчичное",
+      "mustard oil"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Получают из семян горчицы; уточняйте применимые требования к маркировке.",
+    "purpose": "Растительное масло",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-222",
+    "code": "",
+    "name": "Арахисовое масло",
+    "synonyms": [
+      "масло арахисовое",
+      "peanut oil"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Рафинированное масло может содержать меньше белка, чем нерафинированное; при тяжёлой аллергии следуйте медицинским рекомендациям.",
+    "purpose": "Растительное масло",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-223",
+    "code": "",
+    "name": "Соевый изолят",
+    "synonyms": [
+      "soy isolate"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Концентрированный белок сои; относится к аллергенам.",
+    "purpose": "Белковый компонент",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-224",
+    "code": "",
+    "name": "Гидролизат растительного белка",
+    "synonyms": [
+      "гидролизованный растительный белок",
+      "hydrolyzed vegetable protein"
+    ],
+    "category": "Ингредиенты",
+    "hazard": "LOW",
+    "description": "Источник белка может быть соя, пшеница или другие растения; проверяйте исходное сырьё.",
+    "purpose": "Усиление вкуса",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-225",
+    "code": "",
+    "name": "Гидролизат соевого белка",
+    "synonyms": [
+      "гидролизованный соевый белок",
+      "hydrolyzed soy protein"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Производное сои; относится к аллергенам сои.",
+    "purpose": "Усиление вкуса",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-226",
+    "code": "",
+    "name": "Крахмальная мука",
+    "synonyms": [
+      "мука крахмальная",
+      "starch flour"
+    ],
+    "category": "Крахмалы",
+    "hazard": "LOW",
+    "description": "Смесь крахмалов; источник сырья должен быть указан в спецификации.",
+    "purpose": "Наполнитель",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-227",
+    "code": "",
+    "name": "Глюкозный порошок",
+    "synonyms": [
+      "порошок глюкозный",
+      "glucose powder"
+    ],
+    "category": "Сахара",
+    "hazard": "LOW",
+    "description": "Порошковая глюкоза; источник добавленных сахаров.",
+    "purpose": "Подсластитель",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-228",
+    "code": "",
+    "name": "Сухая фруктоза",
+    "synonyms": [
+      "фруктоза порошок",
+      "crystalline fructose"
+    ],
+    "category": "Сахара",
+    "hazard": "LOW",
+    "description": "Кристаллическая фруктоза — простой сахар.",
+    "purpose": "Подсластитель",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-229",
+    "code": "",
+    "name": "Сахар инвертированный",
+    "synonyms": [
+      "invert sugar"
+    ],
+    "category": "Сахара",
+    "hazard": "LOW",
+    "description": "Смесь глюкозы и фруктозы; учитывается как добавленный сахар.",
+    "purpose": "Подсластитель",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-230",
+    "code": "",
+    "name": "Сироп агавы",
+    "synonyms": [
+      "агавовый сироп",
+      "agave syrup"
+    ],
+    "category": "Сахара",
+    "hazard": "LOW",
+    "description": "Сироп с высоким содержанием фруктозы; относится к добавленным сахарам.",
+    "purpose": "Подсластитель",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-231",
+    "code": "",
+    "name": "Кленовый сироп",
+    "synonyms": [
+      "maple syrup",
+      "сироп кленовый"
+    ],
+    "category": "Сахара",
+    "hazard": "LOW",
+    "description": "Сироп содержит сахарозу и другие сахара; учитывается при контроле добавленного сахара.",
+    "purpose": "Подсластитель",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-232",
+    "code": "",
+    "name": "Финиковый сироп",
+    "synonyms": [
+      "date syrup",
+      "сироп финиковый"
+    ],
+    "category": "Сахара",
+    "hazard": "LOW",
+    "description": "Концентрированный сироп из фиников; содержит сахара.",
+    "purpose": "Подсластитель",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": true,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-233",
+    "code": "",
+    "name": "Кукурузное масло рафинированное",
+    "synonyms": [
+      "refined corn oil",
+      "масло кукурузное рафинированное"
+    ],
+    "category": "Растительные жиры",
+    "hazard": "LOW",
+    "description": "Рафинированное масло из кукурузы; проверяйте общую жирнокислотную структуру рациона.",
+    "purpose": "Растительное масло",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-234",
+    "code": "",
+    "name": "Соевый лецитин жидкий",
+    "synonyms": [
+      "liquid soy lecithin",
+      "лецитин соевый жидкий"
+    ],
+    "category": "Аллергены",
+    "hazard": "LOW",
+    "description": "Соевый ингредиент; остаточное содержание белка зависит от очистки.",
+    "purpose": "Эмульгатор",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": false,
+    "hasSugar": false,
+    "isAllergen": true
+  },
+  {
+    "id": "ingredient-235",
+    "code": "",
+    "name": "Пальмовый стеарин",
+    "synonyms": [
+      "palm stearin",
+      "стеарин пальмовый"
+    ],
+    "category": "Растительные жиры",
+    "hazard": "LOW",
+    "description": "Твёрдая фракция пальмового масла; содержит значительную долю насыщенных жирных кислот.",
+    "purpose": "Жировая основа",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-236",
+    "code": "",
+    "name": "Пальмовый олеин рафинированный",
+    "synonyms": [
+      "refined palm olein",
+      "рафинированный пальмовый олеин"
+    ],
+    "category": "Растительные жиры",
+    "hazard": "LOW",
+    "description": "Жидкая фракция пальмового масла после рафинации.",
+    "purpose": "Жировая основа",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-237",
+    "code": "",
+    "name": "Растительный сливочный заменитель",
+    "synonyms": [
+      "plant based butter substitute",
+      "заменитель сливочного масла растительный"
+    ],
+    "category": "Растительные жиры",
+    "hazard": "LOW",
+    "description": "Смесь масел и добавок; проверяйте полный состав, включая эмульгаторы и ароматизаторы.",
+    "purpose": "Замена молочного жира",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "ingredient-238",
+    "code": "",
+    "name": "Сахарный колер",
+    "synonyms": [
+      "карамельный краситель",
+      "caramel colour"
+    ],
+    "category": "Красители",
+    "hazard": "LOW",
+    "description": "Карамельный краситель производится термической обработкой сахаров; наличие колера не равно значимому количеству свободного сахара.",
+    "purpose": "Краситель",
+    "kidsSafe": true,
+    "isHalal": true,
+    "isVegan": true,
+    "hasSugar": false,
+    "isAllergen": false
+  },
+  {
+    "id": "E470b",
+    "code": "E470b",
+    "name": "Стеарат магния",
+    "synonyms": [
+      "magnesium stearate",
+      "стеарат магния пищевой"
+    ],
+    "category": "Соли жирных кислот",
+    "hazard": "LOW",
+    "description": "Стеариновая кислота может происходить из растительных или животных жиров; для халяль требуется подтверждение источника.",
+    "purpose": "Антислеживающий агент",
+    "kidsSafe": true,
+    "isHalal": false,
+    "isVegan": false,
     "hasSugar": false,
     "isAllergen": false
   }

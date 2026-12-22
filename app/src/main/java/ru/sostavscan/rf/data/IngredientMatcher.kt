@@ -11,6 +11,17 @@ class IngredientMatcher(private val additives: List<Additive>) {
         .replace('Е', 'E')
         .replace('—', '-')
         .replace('–', '-')
+        // Re-map visually similar OCR glyphs only inside E-code candidates.
+        .replace(Regex("(?<![A-Z0-9])E[- \\t]*([A-ZА-Я0-9]{3,5})(?![A-ZА-Я0-9])")) { match ->
+            val body = match.groupValues[1]
+            if (body.any(Char::isDigit)) "E" + body.map { char -> when (char) {
+                'З' -> '3'
+                'О' -> '0'
+                'Б' -> '6'
+                'I', 'І', '|' -> '1'
+                else -> char
+            } }.joinToString("") else match.value
+        }
         // Join words split by a printed end-of-line hyphen before normalizing whitespace.
         .replace(Regex("(?<=[A-ZА-Я])-[ \\t\\u00A0]*(?:\\r\\n|\\n|\\r)[ \\t\\u00A0]*(?=[A-ZА-Я])"), "")
         // OCR may put the E-code prefix and its digits on separate physical lines.
