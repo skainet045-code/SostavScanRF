@@ -59,6 +59,7 @@ class IngredientMatcherTest {
     @Test fun searchNormalizesCyrillicEAndCodeSeparators() {
         assertEquals("e621", matcher.search("Е-621").single().id)
         assertEquals("e621", matcher.search("e 621").single().id)
+        assertEquals("e621", matcher.search("состав E-621").single().id)
     }
 
     @Test fun recognizesOcrSeparatedLetterSuffixInECode() {
