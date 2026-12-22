@@ -168,7 +168,12 @@ private fun processFrame(
         proxy.close()
         return
     }
-    val input = InputImage.fromMediaImage(mediaImage, proxy.imageInfo.rotationDegrees)
+    val input = runCatching {
+        InputImage.fromMediaImage(mediaImage, proxy.imageInfo.rotationDegrees)
+    }.getOrElse {
+        proxy.close()
+        return
+    }
     // A native OCR failure must never leave the ImageProxy open and stall CameraX.
     // Tesseract handles Cyrillic locally; ML Kit remains useful for Latin-script E-codes.
     val russianText = runCatching {
