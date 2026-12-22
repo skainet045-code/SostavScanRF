@@ -81,8 +81,18 @@ class IngredientMatcher(private val additives: List<Additive>) {
     }
 
     private fun extractCode(normalized: String): String? {
-        val match = Regex("(?<![A-Z0-9])E\\s*-?\\s*0*(\\d{3,4})\\s*([A-ZА-Я]?)(?![A-ZА-Я0-9])").find(normalized) ?: return null
-        return "E" + match.groupValues[1] + normalizeSuffix(match.groupValues[2])
+        // Search fields often contain only a code; compacting separators first avoids
+        // losing an OCR-spaced suffix such as "E 150 A" or "Е-150 А".
+        val compact = normalized.replace(Regex("[^A-ZА-Я0-9]"), "")
+        val standalone = Regex("^E0*(\\d{3,4})([A-ZА-Я]?)$").matchEntire(compact)
+        if (standalone != null) {
+            return "E" + standalone.groupValues[1] + normalizeSuffix(standalone.groupValues[2])
+        }
+
+        // Also support a code embedded in a longer search phrase.
+        val embedded = Regex("(?<![A-Z0-9])E[\\s-]*0*(\\d{3,4})[\\s-]*([A-ZА-Я]?)(?![A-ZА-Я0-9])")
+            .find(normalized) ?: return null
+        return "E" + embedded.groupValues[1] + normalizeSuffix(embedded.groupValues[2])
     }
 
     private fun normalizeSuffix(value: String): String = when (value) {
