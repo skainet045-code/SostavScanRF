@@ -127,7 +127,30 @@ fun SostavScanApp() {
     fun persistScan(text: String, items: List<FoundIngredient>) {
         if (text.isBlank() && items.isEmpty()) return
         val unique = items.distinctBy { it.match.additive.id }
-        val verdict = if (unique.isEmpty()) "Чистый состав" else "Найдено ${unique.size} компонентов"
+        val verdict = if (unique.isEmpty()) "Совпадений не найдено" else "Найдено ${unique.size} компонентов"
+        val profileSummary = buildList {
+            if (profile.kidsControl) add("Детский контроль")
+            if (profile.halalControl) add("Халяль")
+            if (profile.noAddedSugar) add("Без добавленного сахара")
+            if (profile.allergenControl) add("Аллергены")
+        }.takeIf { it.isNotEmpty() }?.joinToString(" · ") ?: "Фильтры не включены"
+        val details = unique.map { item ->
+            val match = item.match
+            buildString {
+                append(match.additive.name)
+                match.additive.code.takeIf { it.isNotBlank() }?.let { append(" ($it)") }
+                append(" — ")
+                append(when (match.status) {
+                    MatchStatus.SAFE -> "НИЗКИЙ РИСК"
+                    MatchStatus.CAUTION -> "ОСТОРОЖНО"
+                    MatchStatus.AVOID -> "НЕ РЕКОМЕНДУЕТСЯ"
+                })
+                match.reason?.takeIf { it.isNotBlank() }?.let { append(". Основание: $it") }
+                match.warning?.takeIf { it.isNotBlank() }?.let { append(". Предупреждение: $it") }
+                if (match.profileConflict) append(". Конфликт с профилем")
+                match.additive.purpose.takeIf { it.isNotBlank() }?.let { append(". Назначение: $it") }
+            }
+        }
         val now = System.currentTimeMillis()
         val nextId = maxOf(now, (history.maxOfOrNull { it.id } ?: 0L) + 1L)
         val entry = ScanHistoryEntry(
@@ -135,7 +158,9 @@ fun SostavScanApp() {
             scannedAt = now,
             rawText = text,
             matchedNames = unique.map { it.match.additive.name },
-            verdict = verdict
+            verdict = verdict,
+            matchedDetails = details,
+            profileSummary = profileSummary
         )
         history = (listOf(entry) + history).take(100)
         storage.saveHistory(history)
@@ -538,7 +563,16 @@ private fun HistoryTab(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(entry.verdict, fontWeight = FontWeight.Bold)
-                    if (entry.matchedNames.isNotEmpty()) {
+                    if (entry.profileSummary.isNotBlank()) {
+                        Text("Профиль на момент проверки", fontWeight = FontWeight.SemiBold)
+                        Text(entry.profileSummary, color = Color(0xFFB8C2CB))
+                    }
+                    if (entry.matchedDetails.isNotEmpty()) {
+                        Text("Сохранённые оценки", fontWeight = FontWeight.SemiBold)
+                        entry.matchedDetails.forEach { detail ->
+                            Text(detail, color = Color(0xFFB8C2CB))
+                        }
+                    } else if (entry.matchedNames.isNotEmpty()) {
                         Text("Найденные компоненты", fontWeight = FontWeight.SemiBold)
                         Text(entry.matchedNames.joinToString("\n"))
                     } else {
