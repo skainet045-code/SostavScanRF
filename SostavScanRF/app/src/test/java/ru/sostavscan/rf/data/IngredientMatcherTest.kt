@@ -46,6 +46,7 @@ class IngredientMatcherTest {
         assertEquals(MatchStatus.AVOID, found.status)
         assertEquals(null, found.warning)
         assertTrue(found.reason!!.contains("повышенный уровень риска"))
+        assertEquals(false, found.profileConflict)
     }
 
     @Test fun halalProfileMarksCarmineAsAvoid() {
@@ -76,6 +77,7 @@ class IngredientMatcherTest {
         val found = matcher.findMatches("сахароза", ControlProfile(noAddedSugar = true))
         assertEquals(MatchStatus.AVOID, found.single().status)
         assertTrue(found.single().reason!!.contains("сахар", ignoreCase = true))
+        assertEquals(true, found.single().profileConflict)
     }
 
 
