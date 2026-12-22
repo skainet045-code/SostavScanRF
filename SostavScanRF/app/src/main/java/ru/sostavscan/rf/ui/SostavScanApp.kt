@@ -572,7 +572,7 @@ private fun FiltersTab(profile: ControlProfile, onChange: (ControlProfile) -> Un
         Text("Мои фильтры", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("Выберите, на что обращать внимание при сканировании.", color = Color(0xFFA8B2BC))
         Spacer(Modifier.height(16.dp))
-        FilterSwitch("Детский контроль", "Показывает отдельные предупреждения для детского рациона; это не универсальный запрет.", profile.kidsControl) { onChange(profile.copy(kidsControl = it)) }
+        FilterSwitch("Детский контроль", "Показывает красители, для которых требуется специальная предупреждающая надпись на маркировке.", profile.kidsControl) { onChange(profile.copy(kidsControl = it)) }
         FilterSwitch("Контроль Халяль", "Консервативная отметка для животного или неподтверждённого происхождения.", profile.halalControl) { onChange(profile.copy(halalControl = it)) }
         FilterSwitch("Без добавленного сахара", "Сахар, сиропы, фруктоза, декстроза и мальтодекстрин.", profile.noAddedSugar) { onChange(profile.copy(noAddedSugar = it)) }
         FilterSwitch("Аллергены", "Молоко, глютен, соя, орехи и другие основные аллергены.", profile.allergenControl) { onChange(profile.copy(allergenControl = it)) }
@@ -647,7 +647,7 @@ private fun AdditiveDetails(additive: Additive, onDismiss: () -> Unit) {
                 }
                 Text(additive.description)
                 Text("Зачем добавляют: ${additive.purpose}", color = Color(0xFFB8C2CB))
-                Text("Детям: ${if (additive.kidsSafe) "обычно допустимо в нормируемых количествах" else "помечено фильтром как нежелательное"}")
+                Text("Детская маркировка: ${if (additive.kidsSafe) "специальная надпись не требуется" else "требуется предупреждение о возможном влиянии на активность и внимание"}")
                 Text("Халяль: ${if (additive.isHalal) "обычно подходит по происхождению" else "источник/статус требует проверки"}")
                 Text("Веган: ${if (additive.isVegan) "обычно подходит" else "может быть животное или неопределённое сырьё"}")
                 if (additive.isAllergen) Text("Аллергенный компонент или потенциальный источник аллергена", color = Color(0xFFFFB300))
