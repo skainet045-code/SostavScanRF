@@ -23,7 +23,7 @@ jobs:
         run: |
           test -f SostavScanRF-source.zip
           if [ ! -f SostavScanRF/gradlew ]; then
-            unzip -q SostavScanRF-source.zip
+            unzip -oq SostavScanRF-source.zip
           fi
           test -f SostavScanRF/gradlew
 
