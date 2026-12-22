@@ -31,7 +31,7 @@ class IngredientMatcherTest {
         val childCaution = sample.first().copy(id = "child-caution", code = "E777", hazard = "LOW", kidsSafe = false)
         val found = IngredientMatcher(listOf(childCaution)).findMatches("E777", ControlProfile(kidsControl = true)).single()
         assertEquals(MatchStatus.CAUTION, found.status)
-        assertTrue(found.reason!!.contains("детского рациона"))
+        assertTrue(found.warning!!.contains("маркировке"))
     }
 
     @Test fun kidsProfileDoesNotFlagOrdinaryMediumAdditivesWithoutChildWarning() {
@@ -43,7 +43,8 @@ class IngredientMatcherTest {
     @Test fun nitriteIsNotMistakenForMandatoryChildLabelWarning() {
         val found = matcher.findMatches("E250", ControlProfile(kidsControl = true)).single()
         assertEquals(MatchStatus.AVOID, found.status)
-        assertEquals(null, found.reason)
+        assertEquals(null, found.warning)
+        assertTrue(found.reason!!.contains("повышенный уровень риска"))
     }
 
     @Test fun halalProfileMarksCarmineAsAvoid() {
