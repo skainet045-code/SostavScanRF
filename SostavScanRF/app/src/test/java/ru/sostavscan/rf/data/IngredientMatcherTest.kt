@@ -67,6 +67,7 @@ class IngredientMatcherTest {
     @Test fun handlesLineBreaksAndHyphenatedIngredientNames() {
         assertEquals("e621", matcher.findMatches("Содержит\nглутамат натрия.", ControlProfile()).single().additive.id)
         assertEquals("e250", matcher.findMatches("содержит нитрит-натрия", ControlProfile()).single().additive.id)
+        assertEquals("e250", matcher.findMatches("содержит нитрит\nнатрия", ControlProfile()).single().additive.id)
     }
 
     @Test fun fuzzyMultiWordAliasMustStayAdjacentAndInOrder() {
