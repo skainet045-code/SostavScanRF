@@ -19,6 +19,7 @@ if not isinstance(records, list) or not records:
 
 seen_ids = set()
 seen_codes = set()
+seen_aliases = {}
 required_text = ("id", "name", "category", "description", "purpose")
 boolean_fields = ("kidsSafe", "isHalal", "isVegan", "hasSugar", "isAllergen")
 valid_hazards = {"LOW", "MEDIUM", "HIGH", "UNKNOWN"}
@@ -47,13 +48,33 @@ for index, item in enumerate(records):
 
     item_id = item.get("id")
     if isinstance(item_id, str) and item_id:
-        if item_id in seen_ids:
+        normalized_id = item_id.strip().upper()
+        if normalized_id in seen_ids:
             errors.append(f"{where}.id: duplicate {item_id}")
-        seen_ids.add(item_id)
+        seen_ids.add(normalized_id)
 
     synonyms = item.get("synonyms")
-    if not isinstance(synonyms, list) or any(not isinstance(value, str) for value in synonyms):
-        errors.append(f"{where}.synonyms: must be an array of strings")
+    if not isinstance(synonyms, list) or any(not isinstance(value, str) or not value.strip() for value in synonyms):
+        errors.append(f"{where}.synonyms: must be an array of non-empty strings")
+        synonyms = synonyms if isinstance(synonyms, list) else []
+
+    # Prevent a name or synonym from silently matching multiple catalog entries.
+    for alias in [item.get("name", ""), *synonyms]:
+        if not isinstance(alias, str) or not alias.strip():
+            continue
+        normalized_alias = re.sub(
+            r"[^A-ZА-Я0-9]+", " ",
+            alias.upper().replace("Ё", "Е")
+        ).strip()
+        if not normalized_alias:
+            continue
+        previous = seen_aliases.get(normalized_alias)
+        if previous is not None and previous != item_id:
+            errors.append(
+                f"{where}.name/synonyms: alias {alias!r} also belongs to {previous}"
+            )
+        else:
+            seen_aliases[normalized_alias] = item_id
 
     hazard = item.get("hazard")
     if not isinstance(hazard, str) or hazard.strip().upper() not in valid_hazards:
