@@ -142,7 +142,7 @@ fun SostavScanApp() {
     fun onScan(text: String, items: List<FoundIngredient>) {
         rawText = text
         found = items
-        val violations = items.filter { it.match.status == MatchStatus.AVOID && it.match.reason != null }
+        val violations = items.filter { it.match.profileConflict }
         val signature = violations.joinToString("|") { it.match.additive.id }
         if (signature.isNotBlank() && signature != warningSignature) {
             vibrate(context)
@@ -312,7 +312,7 @@ private fun ScannerTab(
 
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        val violations = found.filter { it.match.reason != null && it.match.status == MatchStatus.AVOID }
+        val violations = found.filter { it.match.profileConflict }
         if (violations.isNotEmpty()) {
             Surface(color = Color(0xFF471B20), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
                 Column(Modifier.padding(12.dp)) {
