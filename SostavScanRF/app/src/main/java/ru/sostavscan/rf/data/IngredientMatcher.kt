@@ -119,15 +119,31 @@ class IngredientMatcher(private val additives: List<Additive>) {
     private fun fuzzyPhraseMatch(haystack: String, phrase: String): Boolean {
         if (haystack.contains(phrase)) return true
         val phraseWords = phrase.split(' ').filter(String::isNotBlank)
-        if (phraseWords.isEmpty()) return false
         val tokens = haystack.split(' ').filter(String::isNotBlank)
-        // Require every word in a multi-word alias to match. Matching just one
-        // common token (for example, "натрия") creates false positives between additives.
-        return phraseWords.all { expected ->
-            expected.length >= 6 && tokens.any { token ->
-                token.length >= 6 && min(expected.length, token.length) >= 6 && levenshteinAtMostOne(expected, token)
+        if (phraseWords.isEmpty() || tokens.size < phraseWords.size) return false
+
+        // OCR-tolerant matching is deliberately local and ordered: words from an
+        // alias must be adjacent and in the same order. Across the whole phrase,
+        // allow at most one one-character edit to avoid loose ingredient matches.
+        for (start in 0..(tokens.size - phraseWords.size)) {
+            var editsUsed = 0
+            var matches = true
+            for (offset in phraseWords.indices) {
+                val expected = phraseWords[offset]
+                val actual = tokens[start + offset]
+                if (expected == actual) continue
+                if (expected.length < 6 || actual.length < 6 ||
+                    min(expected.length, actual.length) < 6 ||
+                    !levenshteinAtMostOne(expected, actual) || editsUsed == 1
+                ) {
+                    matches = false
+                    break
+                }
+                editsUsed++
             }
+            if (matches) return true
         }
+        return false
     }
 
     private fun levenshteinAtMostOne(a: String, b: String): Boolean {
