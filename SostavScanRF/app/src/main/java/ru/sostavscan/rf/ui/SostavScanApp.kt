@@ -68,6 +68,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -107,6 +108,7 @@ fun SostavScanApp() {
     var profile by remember { mutableStateOf(storage.loadProfile()) }
     var history by remember { mutableStateOf(storage.loadHistory()) }
     var selectedTab by remember { mutableStateOf(MainTab.SCAN) }
+    val tabStateHolder = rememberSaveableStateHolder()
     var rawText by remember { mutableStateOf("") }
     var found by remember { mutableStateOf<List<FoundIngredient>>(emptyList()) }
     var showResults by remember { mutableStateOf(false) }
@@ -216,7 +218,8 @@ fun SostavScanApp() {
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             AppHeader()
-            when (selectedTab) {
+            tabStateHolder.SaveableStateProvider(selectedTab.name) {
+                when (selectedTab) {
                 MainTab.SCAN -> ScannerTab(
                     hasCameraPermission = hasCameraPermission,
                     onRequestPermission = { permissionLauncher.launch(Manifest.permission.CAMERA) },
@@ -249,6 +252,7 @@ fun SostavScanApp() {
                     }
                 )
                 MainTab.FILTERS -> FiltersTab(profile, ::updateProfile)
+                }
             }
         }
     }
