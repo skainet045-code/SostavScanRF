@@ -594,32 +594,35 @@ private fun decodeLabelBitmap(context: android.content.Context, uri: android.net
         } ?: ExifInterface.ORIENTATION_NORMAL
     }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
 
-    val transform = Matrix()
-    when (orientation) {
-        ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> transform.setScale(-1f, 1f)
-        ExifInterface.ORIENTATION_ROTATE_180 -> transform.setRotate(180f)
-        ExifInterface.ORIENTATION_FLIP_VERTICAL -> {
-            transform.setRotate(180f)
-            transform.postScale(-1f, 1f)
-        }
-        ExifInterface.ORIENTATION_TRANSPOSE -> {
-            transform.setRotate(90f)
-            transform.postScale(-1f, 1f)
-        }
-        ExifInterface.ORIENTATION_ROTATE_90 -> transform.setRotate(90f)
-        ExifInterface.ORIENTATION_TRANSVERSE -> {
-            transform.setRotate(-90f)
-            transform.postScale(-1f, 1f)
-        }
-        ExifInterface.ORIENTATION_ROTATE_270 -> transform.setRotate(-90f)
-    }
-
-    if (transform.isIdentity) return decoded
+    val matrixValues = exifOrientationMatrixValues(orientation) ?: return decoded
+    val transform = Matrix().apply { setValues(matrixValues) }
     return runCatching {
         Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, transform, true)
     }.getOrElse { decoded }.also { corrected ->
         if (corrected !== decoded) decoded.recycle()
     }
+}
+
+/**
+ * Affine EXIF orientation matrices in Android's (x-right, y-down) bitmap coordinates.
+ * Translation is intentionally omitted: Bitmap.createBitmap normalizes the transformed bounds.
+ */
+internal fun exifOrientationMatrixValues(orientation: Int): FloatArray? = when (orientation) {
+    ExifInterface.ORIENTATION_FLIP_HORIZONTAL ->
+        floatArrayOf(-1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f)
+    ExifInterface.ORIENTATION_ROTATE_180 ->
+        floatArrayOf(-1f, 0f, 0f, 0f, -1f, 0f, 0f, 0f, 1f)
+    ExifInterface.ORIENTATION_FLIP_VERTICAL ->
+        floatArrayOf(1f, 0f, 0f, 0f, -1f, 0f, 0f, 0f, 1f)
+    ExifInterface.ORIENTATION_TRANSPOSE ->
+        floatArrayOf(0f, 1f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)
+    ExifInterface.ORIENTATION_ROTATE_90 ->
+        floatArrayOf(0f, -1f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)
+    ExifInterface.ORIENTATION_TRANSVERSE ->
+        floatArrayOf(0f, -1f, 0f, -1f, 0f, 0f, 0f, 0f, 1f)
+    ExifInterface.ORIENTATION_ROTATE_270 ->
+        floatArrayOf(0f, 1f, 0f, -1f, 0f, 0f, 0f, 0f, 1f)
+    else -> null
 }
 
 @Composable
