@@ -10,7 +10,7 @@ import kotlin.math.max
 import com.googlecode.tesseract.android.TessBaseAPI
 import java.io.File
 
-/** On-device Russian + Latin OCR. The traineddata file is bundled into the APK at build time. */
+/** On-device Russian/Cyrillic OCR. The traineddata file is bundled into the APK at build time. */
 class OfflineRussianOcr(context: Context) : AutoCloseable {
     private val appContext = context.applicationContext
     private val tessDataDir = File(appContext.filesDir, "tesseract")
@@ -68,7 +68,7 @@ class OfflineRussianOcr(context: Context) : AutoCloseable {
                     trainedData.outputStream().use { output -> input.copyTo(output) }
                 }
             }
-            initialized = api.init(tessDataDir.absolutePath, "rus+eng")
+            initialized = api.init(tessDataDir.absolutePath, "rus")
             initialized
         } catch (_: Exception) {
             false
