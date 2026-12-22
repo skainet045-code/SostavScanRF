@@ -22,7 +22,8 @@ class ExifOrientationMatrixTest {
             assertArrayEquals(
                 "Unexpected matrix for EXIF orientation $orientation",
                 expected,
-                exifOrientationMatrixValues(orientation)
+                exifOrientationMatrixValues(orientation),
+                0f
             )
         }
     }
