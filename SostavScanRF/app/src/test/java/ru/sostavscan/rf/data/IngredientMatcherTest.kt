@@ -67,4 +67,18 @@ class IngredientMatcherTest {
     @Test fun normalizesCyrillicAndLatinLetters() {
         assertEquals(matcher.normalize("Е-621"), matcher.normalize("E 621"))
     }
+    @Test fun unknownHazardIsNotMarkedSafe() {
+        val unknown = sample.first().copy(hazard = "UNKNOWN")
+        val result = IngredientMatcher(listOf(unknown)).findMatches("E621", ControlProfile()).single()
+        assertEquals(MatchStatus.CAUTION, result.status)
+        assertTrue(result.reason!!.contains("Недостаточно данных"))
+    }
+
+    @Test fun invalidHazardIsNotMarkedSafe() {
+        val invalid = sample.first().copy(hazard = "UNVERIFIED")
+        val result = IngredientMatcher(listOf(invalid)).findMatches("E621", ControlProfile()).single()
+        assertEquals(MatchStatus.CAUTION, result.status)
+        assertTrue(result.reason!!.contains("Недостаточно данных"))
+    }
+
 }
