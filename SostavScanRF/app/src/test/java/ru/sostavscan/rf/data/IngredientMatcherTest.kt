@@ -49,9 +49,13 @@ class IngredientMatcherTest {
         assertEquals(false, found.profileConflict)
     }
 
-    @Test fun halalProfileMarksCarmineAsAvoid() {
-        val found = matcher.findMatches("E120", ControlProfile(halalControl = true))
-        assertEquals(MatchStatus.AVOID, found.single().status)
+    @Test fun halalProfileFlagsUnverifiedOriginWithoutClaimingItIsForbidden() {
+        val lowRiskCarmine = sample[2].copy(hazard = "LOW")
+        val found = IngredientMatcher(listOf(lowRiskCarmine))
+            .findMatches("E120", ControlProfile(halalControl = true)).single()
+        assertEquals(MatchStatus.CAUTION, found.status)
+        assertTrue(found.reason!!.contains("не подтверждён"))
+        assertTrue(found.profileConflict)
     }
 
     @Test fun sugarIsNotGeneralFoodSafetyHazardWithoutSugarProfile() {
@@ -78,6 +82,19 @@ class IngredientMatcherTest {
         assertEquals(MatchStatus.AVOID, found.single().status)
         assertTrue(found.single().reason!!.contains("сахар", ignoreCase = true))
         assertEquals(true, found.single().profileConflict)
+    }
+
+    @Test fun sugarProfileRecognizesOneCharacterOcrErrorInShortSugarWord() {
+        val found = matcher.findMatches("сахарр", ControlProfile(noAddedSugar = true))
+        assertEquals("sugar", found.single().additive.id)
+        assertEquals(MatchStatus.AVOID, found.single().status)
+    }
+
+    @Test fun halalAndSugarWarningsAreBothPreservedWhenBothFiltersAreEnabled() {
+        val found = matcher.findMatches("E120 сахароза", ControlProfile(halalControl = true, noAddedSugar = true))
+        val sugarAndCarmine = found.associateBy { it.additive.id }
+        assertTrue(sugarAndCarmine.getValue("e120").reason!!.contains("Халяль"))
+        assertEquals(MatchStatus.AVOID, sugarAndCarmine.getValue("sugar").status)
     }
 
 

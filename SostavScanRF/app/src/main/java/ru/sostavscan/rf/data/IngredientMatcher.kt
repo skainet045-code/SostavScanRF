@@ -50,9 +50,12 @@ class IngredientMatcher(private val additives: List<Additive>) {
             val aliases = sequenceOf(additive.name).plus(additive.synonyms.asSequence())
             val matched = aliases.any { alias ->
                 val candidate = normalize(alias)
+                val fuzzyMinLength = if (additive.hasSugar) 5 else 7
+                val fuzzyMinWordLength = if (additive.hasSugar) 5 else 6
                 candidate.length >= 3 && (
                     paddedText.contains(" $candidate ") ||
-                        (candidate.length >= 7 && fuzzyPhraseMatch(normalized, candidate))
+                        (candidate.length >= fuzzyMinLength &&
+                            fuzzyPhraseMatch(normalized, candidate, fuzzyMinWordLength))
                     )
             }
             if (matched) found[additive.id] = additive
@@ -65,12 +68,18 @@ class IngredientMatcher(private val additives: List<Additive>) {
         val kidsWarning = if (profile.kidsControl && !additive.kidsSafe) {
             "Для этого красителя предусмотрено специальное предупреждение на маркировке о возможном влиянии на активность и внимание детей"
         } else null
-        val profileReason = when {
-            profile.halalControl && !additive.isHalal -> "Происхождение не подтверждено как халяль"
-            profile.noAddedSugar && additive.hasSugar -> "Содержит сахар или сахарный ингредиент"
-            profile.allergenControl && additive.isAllergen -> "Компонент из списка аллергенов"
-            else -> null
+        val profileReasons = buildList {
+            if (profile.halalControl && !additive.isHalal) {
+                add("Халяль-статус не подтверждён справочником; проверьте сертификат и происхождение сырья")
+            }
+            if (profile.noAddedSugar && additive.hasSugar) {
+                add("Содержит сахар или сахарный ингредиент")
+            }
+            if (profile.allergenControl && additive.isAllergen) {
+                add("Компонент из списка аллергенов")
+            }
         }
+        val profileReason = profileReasons.joinToString("; ").ifBlank { null }
         val normalizedHazard = additive.hazard.trim().uppercase(Locale.ROOT)
         val insufficientData = normalizedHazard !in setOf("LOW", "MEDIUM", "HIGH")
         val riskReason = when {
@@ -79,9 +88,13 @@ class IngredientMatcher(private val additives: List<Additive>) {
             normalizedHazard == "MEDIUM" -> "Есть основания для осторожности; значение имеют количество и частота употребления"
             else -> null
         }
+        val definiteProfileConflict =
+            (profile.noAddedSugar && additive.hasSugar) ||
+                (profile.allergenControl && additive.isAllergen)
         val status = when {
-            profileReason != null || normalizedHazard == "HIGH" -> MatchStatus.AVOID
-            normalizedHazard == "MEDIUM" || kidsWarning != null || insufficientData -> MatchStatus.CAUTION
+            definiteProfileConflict || normalizedHazard == "HIGH" -> MatchStatus.AVOID
+            normalizedHazard == "MEDIUM" || kidsWarning != null || insufficientData ||
+                (profile.halalControl && !additive.isHalal) -> MatchStatus.CAUTION
             else -> MatchStatus.SAFE
         }
         return IngredientMatch(additive, status, profileReason ?: riskReason, kidsWarning, profileConflict = profileReason != null)
@@ -120,7 +133,7 @@ class IngredientMatcher(private val additives: List<Additive>) {
 
     private fun normalizeCode(code: String): String = normalize(code).replace(" ", "").replace("-", "")
 
-    private fun fuzzyPhraseMatch(haystack: String, phrase: String): Boolean {
+    private fun fuzzyPhraseMatch(haystack: String, phrase: String, minWordLength: Int = 6): Boolean {
         if (haystack.contains(phrase)) return true
         val phraseWords = phrase.split(' ').filter(String::isNotBlank)
         val tokens = haystack.split(' ').filter(String::isNotBlank)
@@ -136,8 +149,8 @@ class IngredientMatcher(private val additives: List<Additive>) {
                 val expected = phraseWords[offset]
                 val actual = tokens[start + offset]
                 if (expected == actual) continue
-                if (expected.length < 6 || actual.length < 6 ||
-                    min(expected.length, actual.length) < 6 ||
+                if (expected.length < minWordLength || actual.length < minWordLength ||
+                    min(expected.length, actual.length) < minWordLength ||
                     !levenshteinAtMostOne(expected, actual) || editsUsed == 1
                 ) {
                     matches = false

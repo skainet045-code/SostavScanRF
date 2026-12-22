@@ -425,7 +425,7 @@ private fun ScannerTab(
         if (violations.isNotEmpty()) {
             Surface(color = Color(0xFF471B20), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
                 Column(Modifier.padding(12.dp)) {
-                    Text("ВНИМАНИЕ: ПРОФИЛЬ НАРУШЕН", color = Color(0xFFFF8A80), fontWeight = FontWeight.Black)
+                    Text("ВНИМАНИЕ: ПРОВЕРЬТЕ КОМПОНЕНТЫ ПО ПРОФИЛЮ", color = Color(0xFFFF8A80), fontWeight = FontWeight.Black)
                     Text(violations.joinToString { it.match.additive.name }, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -817,8 +817,8 @@ private fun FiltersTab(profile: ControlProfile, onChange: (ControlProfile) -> Un
         Text("Выберите, на что обращать внимание при сканировании.", color = Color(0xFFA8B2BC))
         Spacer(Modifier.height(16.dp))
         FilterSwitch("Детский контроль", "Показывает красители, для которых требуется специальная предупреждающая надпись на маркировке.", profile.kidsControl) { onChange(profile.copy(kidsControl = it)) }
-        FilterSwitch("Контроль Халяль", "Консервативная отметка для животного или неподтверждённого происхождения.", profile.halalControl) { onChange(profile.copy(halalControl = it)) }
-        FilterSwitch("Без добавленного сахара", "Сахар, сиропы, фруктоза, декстроза и мальтодекстрин.", profile.noAddedSugar) { onChange(profile.copy(noAddedSugar = it)) }
+        FilterSwitch("Контроль Халяль", "Помечает компоненты с неподтверждённым статусом; это предупреждение, а не утверждение, что добавка запрещена.", profile.halalControl) { onChange(profile.copy(halalControl = it)) }
+        FilterSwitch("Без добавленного сахара", "Ищет сахар, сиропы, мёд, фруктозу, декстрозу и мальтодекстрин в списке ингредиентов.", profile.noAddedSugar) { onChange(profile.copy(noAddedSugar = it)) }
         FilterSwitch("Аллергены", "Молоко, глютен, соя, орехи и другие основные аллергены.", profile.allergenControl) { onChange(profile.copy(allergenControl = it)) }
         Spacer(Modifier.height(12.dp))
         Surface(color = Color(0xFF14251D), shape = RoundedCornerShape(14.dp)) {
