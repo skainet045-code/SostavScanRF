@@ -308,6 +308,9 @@ private fun ScannerTab(
     var torchEnabled by remember { mutableStateOf(false) }
     var zoom by remember { mutableStateOf(1f) }
     var rawTextForHistory by remember { mutableStateOf("") }
+    var editingText by remember { mutableStateOf("") }
+    var showTextEditor by remember { mutableStateOf(false) }
+    var scanSaved by remember { mutableStateOf(false) }
     val recognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     val russianOcr = remember(context) { OfflineRussianOcr(context) }
     val galleryOcrExecutor = remember { java.util.concurrent.Executors.newSingleThreadExecutor() }
@@ -321,6 +324,8 @@ private fun ScannerTab(
             }.getOrNull()?.let { bitmap ->
                 frozenBitmap = bitmap
                 isFrozen = true
+                scanSaved = false
+                showTextEditor = false
                 val input = InputImage.fromBitmap(bitmap, 0)
                 galleryOcrExecutor.execute {
                     val russianText = russianOcr.recognize(bitmap)
@@ -348,8 +353,9 @@ private fun ScannerTab(
                             .map { FoundIngredient(it, null) }
                         val allFound = (foundItems + wholeTextFound).distinctBy { it.match.additive.id }
                         rawTextForHistory = fullText
+                        editingText = fullText
+                        scanSaved = false
                         onScan(fullText, allFound)
-                        onPersist(fullText, allFound)
                     }
                 }
             }
@@ -373,7 +379,12 @@ private fun ScannerTab(
                     hasPermission = true,
                     profile = profile,
                     additives = additives,
-                    onScan = { text, items -> rawTextForHistory = text; onScan(text, items) },
+                    onScan = { text, items ->
+                        if (text != rawTextForHistory) scanSaved = false
+                        rawTextForHistory = text
+                        if (!showTextEditor) editingText = text
+                        onScan(text, items)
+                    },
                     onCameraReady = { camera = it },
                     onPreviewReady = { previewView = it },
                     frozenBitmap = frozenBitmap,
@@ -403,6 +414,63 @@ private fun ScannerTab(
                 }
             }
         }
+        if (rawTextForHistory.isNotBlank()) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)),
+                modifier = Modifier.fillMaxWidth().padding(top = 9.dp)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Распознанный состав", fontWeight = FontWeight.SemiBold)
+                            Text("Проверьте текст перед сохранением результата.", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.bodySmall)
+                        }
+                        TextButton(onClick = {
+                            editingText = rawTextForHistory
+                            showTextEditor = !showTextEditor
+                        }) { Text(if (showTextEditor) "Свернуть" else "Исправить") }
+                    }
+                    if (showTextEditor) {
+                        OutlinedTextField(
+                            value = editingText,
+                            onValueChange = { editingText = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            minLines = 3,
+                            maxLines = 7,
+                            placeholder = { Text("Распознанный текст этикетки") }
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = {
+                                editingText = rawTextForHistory
+                                showTextEditor = false
+                            }) { Text("Отмена") }
+                            Button(onClick = {
+                                val corrected = editingText.trim()
+                                if (corrected.isNotBlank()) {
+                                    val recalculated = IngredientMatcher(additives)
+                                        .findMatches(corrected, profile)
+                                        .map { FoundIngredient(it, null) }
+                                    rawTextForHistory = corrected
+                                    scanSaved = false
+                                    onScan(corrected, recalculated)
+                                    showTextEditor = false
+                                }
+                            }, enabled = editingText.isNotBlank()) { Text("Применить и проверить") }
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (scanSaved) "Проверка сохранена" else "Результат ещё не сохранён", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
+                        Button(
+                            onClick = {
+                                onPersist(rawTextForHistory, found)
+                                scanSaved = true
+                            },
+                            enabled = !scanSaved && rawTextForHistory.isNotBlank()
+                        ) { Text(if (scanSaved) "Сохранено" else "Сохранить проверку") }
+                    }
+                }
+            }
+        }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Зум ${String.format(Locale.US, "%.1f", zoom)}×", style = MaterialTheme.typography.labelMedium, color = Color(0xFFB7C0C8))
@@ -419,7 +487,6 @@ private fun ScannerTab(
                 } else {
                     frozenBitmap = previewView?.bitmap
                     isFrozen = frozenBitmap != null
-                    if (isFrozen) onPersist(rawTextForHistory, found)
                 }
             }, modifier = Modifier.weight(1f)) {
                 Icon(if (isFrozen) Icons.Default.PlayCircle else Icons.Default.PauseCircle, null)
