@@ -67,6 +67,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -307,10 +308,10 @@ private fun ScannerTab(
     var isFrozen by remember { mutableStateOf(false) }
     var torchEnabled by remember { mutableStateOf(false) }
     var zoom by remember { mutableStateOf(1f) }
-    var rawTextForHistory by remember { mutableStateOf("") }
-    var editingText by remember { mutableStateOf("") }
-    var showTextEditor by remember { mutableStateOf(false) }
-    var scanSaved by remember { mutableStateOf(false) }
+    var rawTextForHistory by rememberSaveable { mutableStateOf("") }
+    var editingText by rememberSaveable { mutableStateOf("") }
+    var showTextEditor by rememberSaveable { mutableStateOf(false) }
+    var scanSaved by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(profile) {
         if (rawTextForHistory.isNotBlank()) scanSaved = false
     }
