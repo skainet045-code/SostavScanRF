@@ -642,6 +642,9 @@ private fun AdditiveDetails(additive: Additive, onDismiss: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 StatusBadge(hazardToStatus(additive.hazard))
+                if (additive.hazard.trim().uppercase(Locale.ROOT) !in setOf("LOW", "MEDIUM", "HIGH")) {
+                    Text("Оценка ограничена: в справочнике нет подтверждённых данных об уровне риска. Это не означает, что компонент безопасен.", color = Color(0xFFFFB300))
+                }
                 Text(additive.description)
                 Text("Зачем добавляют: ${additive.purpose}", color = Color(0xFFB8C2CB))
                 Text("Детям: ${if (additive.kidsSafe) "обычно допустимо в нормируемых количествах" else "помечено фильтром как нежелательное"}")
