@@ -27,12 +27,17 @@ class IngredientMatcherTest {
         assertEquals("e120", matcher.findMatches("краситель кошениль", ControlProfile()).single().additive.id)
     }
 
-    @Test fun kidsProfileWarnsOnlyForExplicitChildCautionAndDoesNotTreatItAsBan() {
-        val found = matcher.findMatches("E621, E250", ControlProfile(kidsControl = true)).associateBy { it.additive.id }
-        assertEquals(MatchStatus.CAUTION, found.getValue("e250").status)
-        assertTrue(found.getValue("e250").reason!!.contains("детского рациона"))
-        assertEquals(MatchStatus.CAUTION, found.getValue("e621").status)
-        assertTrue(found.getValue("e621").reason == null)
+    @Test fun kidsProfileShowsCautionWithoutCallingItUnsafe() {
+        val childCaution = sample.first().copy(id = "child-caution", code = "E777", hazard = "LOW", kidsSafe = false)
+        val found = IngredientMatcher(listOf(childCaution)).findMatches("E777", ControlProfile(kidsControl = true)).single()
+        assertEquals(MatchStatus.CAUTION, found.status)
+        assertTrue(found.reason!!.contains("детского рациона"))
+    }
+
+    @Test fun kidsProfileDoesNotFlagOrdinaryMediumAdditivesWithoutChildWarning() {
+        val found = matcher.findMatches("E621", ControlProfile(kidsControl = true)).single()
+        assertEquals(MatchStatus.CAUTION, found.status)
+        assertTrue(found.reason == null)
     }
 
     @Test fun halalProfileMarksCarmineAsAvoid() {
