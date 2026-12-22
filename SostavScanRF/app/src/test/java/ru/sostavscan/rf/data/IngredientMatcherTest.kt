@@ -64,6 +64,23 @@ class IngredientMatcherTest {
         assertEquals("e621", matcher.findMatches("содержит глутамат натриа", ControlProfile()).single().additive.id)
     }
 
+    @Test fun handlesLineBreaksAndHyphenatedIngredientNames() {
+        assertEquals("e621", matcher.findMatches("Содержит\nглутамат натрия.", ControlProfile()).single().additive.id)
+        assertEquals("e250", matcher.findMatches("содержит нитрит-натрия", ControlProfile()).single().additive.id)
+    }
+
+    @Test fun fuzzyMultiWordAliasMustStayAdjacentAndInOrder() {
+        val separated = matcher.findMatches("натрия, ароматизатор, нитрит", ControlProfile())
+        assertTrue(separated.none { it.additive.id == "e250" })
+        val reversed = matcher.findMatches("натрия нитрит", ControlProfile())
+        assertEquals("e250", reversed.single().additive.id)
+    }
+
+    @Test fun doesNotUseSeveralIndependentTyposToForceOneAliasMatch() {
+        val found = matcher.findMatches("глутамат натриа", ControlProfile())
+        assertEquals("e621", found.single().additive.id)
+    }
+
     @Test fun searchNormalizesCyrillicEAndCodeSeparators() {
         assertEquals("e621", matcher.search("Е-621").single().id)
         assertEquals("e621", matcher.search("e 621").single().id)
