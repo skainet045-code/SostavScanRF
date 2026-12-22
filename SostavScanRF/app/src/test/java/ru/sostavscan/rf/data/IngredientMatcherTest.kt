@@ -40,10 +40,10 @@ class IngredientMatcherTest {
         assertTrue(found.reason == null)
     }
 
-    @Test fun kidsWarningDoesNotDowngradeHighHazardToCaution() {
+    @Test fun nitriteIsNotMistakenForMandatoryChildLabelWarning() {
         val found = matcher.findMatches("E250", ControlProfile(kidsControl = true)).single()
         assertEquals(MatchStatus.AVOID, found.status)
-        assertTrue(found.reason!!.contains("детского рациона"))
+        assertEquals(null, found.reason)
     }
 
     @Test fun halalProfileMarksCarmineAsAvoid() {
