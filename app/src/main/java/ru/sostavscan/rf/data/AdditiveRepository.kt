@@ -24,7 +24,8 @@ class AdditiveRepository(context: Context) {
                         isHalal = item.optBoolean("isHalal", false),
                         isVegan = item.optBoolean("isVegan", false),
                         hasSugar = item.optBoolean("hasSugar", false),
-                        isAllergen = item.optBoolean("isAllergen", false)
+                        isAllergen = item.optBoolean("isAllergen", false),
+                        isHaram = item.optBoolean("isHaram", false)
                     )
                 )
             }
