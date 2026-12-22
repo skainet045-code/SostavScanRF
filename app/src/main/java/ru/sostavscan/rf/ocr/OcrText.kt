@@ -1,7 +1,7 @@
 package ru.sostavscan.rf.ocr
 
 private val latinECodeRegex = Regex(
-    """(?i)(?<![A-Z0-9])E\\s*[-–]?\\s*0*\\d{3,4}\\s*[A-Z]?(?![A-Z0-9])"""
+    """(?i)(?<![A-Z0-9])E\s*[-–]?\s*0*\d{3,4}\s*[A-Z]?(?![A-Z0-9])"""
 )
 
 /** Keep ML Kit's Latin recognizer from polluting Russian text with Cyrillic look-alike gibberish. */
