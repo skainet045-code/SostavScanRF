@@ -311,12 +311,32 @@ private fun buildRussianFound(
     if (width <= 0 || height <= 0 || result.words.isEmpty()) return emptyList()
     val matches = matcher.findMatches(result.text, profile)
     if (matches.isEmpty()) return emptyList()
-    val left = result.words.minOf { it.bounds.left }.toFloat() / width
-    val top = result.words.minOf { it.bounds.top }.toFloat() / height
-    val right = result.words.maxOf { it.bounds.right }.toFloat() / width
-    val bottom = result.words.maxOf { it.bounds.bottom }.toFloat() / height
-    val box = NormalizedBox(left.coerceIn(0f, 1f), top.coerceIn(0f, 1f), right.coerceIn(0f, 1f), bottom.coerceIn(0f, 1f))
-    return matches.map { FoundIngredient(it, box) }
+
+    // Match each ingredient alias against adjacent Tesseract words and draw
+    // only the union of the words that formed that match, not the whole label.
+    val normalizedWords = result.words.map { matcher.normalize(it.text) }
+    fun boxFor(alias: String): NormalizedBox? {
+        val tokens = matcher.normalize(alias).split(' ').filter(String::isNotBlank)
+        if (tokens.isEmpty() || tokens.size > normalizedWords.size) return null
+        val start = (0..normalizedWords.size - tokens.size).firstOrNull { index ->
+            tokens.indices.all { offset -> normalizedWords[index + offset] == tokens[offset] }
+        } ?: return null
+        val matched = result.words.subList(start, start + tokens.size)
+        val left = matched.minOf { it.bounds.left }.toFloat() / width
+        val top = matched.minOf { it.bounds.top }.toFloat() / height
+        val right = matched.maxOf { it.bounds.right }.toFloat() / width
+        val bottom = matched.maxOf { it.bounds.bottom }.toFloat() / height
+        return NormalizedBox(
+            left.coerceIn(0f, 1f), top.coerceIn(0f, 1f),
+            right.coerceIn(0f, 1f), bottom.coerceIn(0f, 1f)
+        )
+    }
+    return matches.map { match ->
+        val aliases = sequenceOf(match.additive.name, match.additive.code)
+            .plus(match.additive.synonyms.asSequence())
+        val box = aliases.mapNotNull(::boxFor).firstOrNull()
+        FoundIngredient(match, box)
+    }
 }
 internal fun buildFound(
     lines: List<com.google.mlkit.vision.text.Text.Line>,
