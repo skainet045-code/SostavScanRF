@@ -17,6 +17,7 @@ import androidx.camera.core.Camera
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -554,27 +555,42 @@ private fun ScannerTab(
                 modifier = Modifier.fillMaxWidth().padding(top = 9.dp)
             ) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Распознанный состав", fontWeight = FontWeight.SemiBold)
-                            Text("Проверьте текст перед сохранением результата.", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.bodySmall)
+                    Column(Modifier.fillMaxWidth()) {
+                        Text("Распознанный состав", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Проверьте текст перед сохранением результата.",
+                            color = Color(0xFF8F9AA4),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TextButton(
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                    val pasted = clipboard?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
+                                    if (pasted.isNotBlank()) {
+                                        val checked = IngredientMatcher(additives).findMatches(pasted, profile)
+                                            .map { FoundIngredient(it, null) }
+                                        rawTextForHistory = pasted
+                                        editingText = pasted
+                                        scanSaved = false
+                                        showTextEditor = false
+                                        onScan(pasted, checked)
+                                    }
+                                }
+                            ) { Text("Вставить текст") }
+                            TextButton(
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    editingText = rawTextForHistory
+                                    showTextEditor = !showTextEditor
+                                }
+                            ) { Text(if (showTextEditor) "Свернуть" else "Исправить текст") }
                         }
-                        TextButton(onClick = {
-                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            val pasted = clipboard?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
-                            if (pasted.isNotBlank()) {
-                                val checked = IngredientMatcher(additives).findMatches(pasted, profile).map { FoundIngredient(it, null) }
-                                rawTextForHistory = pasted
-                                editingText = pasted
-                                scanSaved = false
-                                showTextEditor = false
-                                onScan(pasted, checked)
-                            }
-                        }) { Text("Вставить текст состава") }
-                        TextButton(onClick = {
-                            editingText = rawTextForHistory
-                            showTextEditor = !showTextEditor
-                        }) { Text(if (showTextEditor) "Свернуть" else "Исправить") }
                     }
                     if (showTextEditor) {
                         OutlinedTextField(
@@ -852,8 +868,17 @@ private fun DirectoryTab(additives: List<Additive>, matcher: IngredientMatcher, 
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Код E621 или глутамат натрия") }, singleLine = true)
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            hazards.forEach { hazard -> FilterChip(selected = selectedHazard == hazard, onClick = { selectedHazard = hazard }, label = { Text(hazard) }) }
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            hazards.forEach { hazard ->
+                FilterChip(
+                    selected = selectedHazard == hazard,
+                    onClick = { selectedHazard = hazard },
+                    label = { Text(hazard, maxLines = 1, softWrap = false) }
+                )
+            }
         }
         Text("${filtered.size} записей", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(vertical = 8.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
