@@ -33,6 +33,7 @@
 **Files:**
 - Modify: `app/src/test/java/ru/sostavscan/rf/data/IngredientMatcherTest.kt`
 - Modify: `app/src/main/assets/additives_db.json`
+- Modify: `scripts/validate_additives_db.py`
 
 **Interfaces:**
 - The JSON contract is defined in the spec.
@@ -47,16 +48,20 @@ Add `catalogEntriesHaveExplicitEvidenceStateAndVerifiedEntriesHaveCitations` to 
 Run: `./gradlew :app:testDebugUnitTest`
 Expected: FAIL at the first current catalogue row because `evidenceLevel` is absent.
 
-- [ ] **Step 3: Add truthful default metadata to every existing JSON row**
+- [ ] **Step 3: Extend `scripts/validate_additives_db.py` with provenance rules**
+
+Require one of the three evidence levels. For `NOT_REVIEWED`, require source title, URL and date to be JSON null. For verified entries, require a non-empty source title, HTTPS URL with a host, and a real ISO date. Invalid levels or incomplete citations must add a validation error.
+
+- [ ] **Step 4: Add truthful default metadata to every existing JSON row**
 
 Add `"evidenceLevel": "NOT_REVIEWED"`, `"evidenceSource": null`, `"evidenceUrl": null`, and `"reviewedAt": null` to each catalogue object. Do not infer or fill citations.
 
-- [ ] **Step 4: Run unit tests**
+- [ ] **Step 5: Run unit tests**
 
 Run: `./gradlew :app:testDebugUnitTest`
 Expected: PASS, including the new catalogue-wide validation.
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 6: Commit**
 
 Commit message: `Mark catalogue evidence state explicitly`.
 
