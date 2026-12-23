@@ -819,7 +819,11 @@ private fun ProductRecordCard(product: ProductRecord) {
                 Text(it)
             }
             product.sourceName?.let { Text("Источник: $it", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall) }
+            product.sourceUrl?.let { Text("Ссылка источника: $it", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall) }
             product.reviewedAt?.let { Text("Проверено: $it", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall) }
+            if (product.sourceName == null) {
+                Text("Источник и дата проверки не подтверждены.", color = Color(0xFFB8A77A), style = MaterialTheme.typography.labelSmall)
+            }
         }
     }
 }
