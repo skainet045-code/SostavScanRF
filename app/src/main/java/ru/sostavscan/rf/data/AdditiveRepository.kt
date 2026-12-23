@@ -10,9 +10,9 @@ class AdditiveRepository(context: Context) {
             for (index in 0 until array.length()) {
                 val item = array.getJSONObject(index)
                 val aliases = item.optJSONArray("synonyms") ?: JSONArray()
-                val source = item.optString("evidenceSource").takeIf { it.isNotBlank() && it != "null" }
-                val url = item.optString("evidenceUrl").takeIf { it.isNotBlank() && it != "null" }
-                val reviewedAt = item.optString("reviewedAt").takeIf { it.isNotBlank() && it != "null" }
+                val source = item.optString("evidenceSource").trim().takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) }
+                val url = item.optString("evidenceUrl").trim().takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) }
+                val reviewedAt = item.optString("reviewedAt").trim().takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) }
                 val evidenceLevel = EvidenceLevel.fromMetadata(
                     item.optString("evidenceLevel").takeIf { it.isNotBlank() && it != "null" },
                     source,
