@@ -1,5 +1,4 @@
 import importlib.util
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -33,6 +32,16 @@ class OffCandidateImportTests(unittest.TestCase):
         self.assertIsNone(MODULE.make_candidate({
             "code": "4601234567893", "product_name": "Товар"
         }))
+
+    def test_uses_volume_nutrition_only_when_present(self):
+        candidate = MODULE.make_candidate({
+            "code": "4601234567893", "product_name": "Напиток",
+            "ingredients_text": "Вода", "quantity": "500 ml",
+            "nutriments": {"energy-kcal_100ml": "18", "fat_100ml": "0.2"}
+        })
+        self.assertEqual(candidate["servingBasis"], "100 ml")
+        self.assertEqual(candidate["energyKcal"], 18.0)
+        self.assertEqual(candidate["fatGrams"], 0.2)
 
     def test_does_not_invent_values(self):
         candidate = MODULE.make_candidate({
