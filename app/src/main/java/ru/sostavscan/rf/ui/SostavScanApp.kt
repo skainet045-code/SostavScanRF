@@ -281,7 +281,32 @@ fun SostavScanApp() {
     if (showResults) {
         ModalBottomSheet(onDismissRequest = { showResults = false }, containerColor = Color(0xFF11161B)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                val verdict = when {
+                    found.any { it.match.status == MatchStatus.AVOID } -> "Нежелательные компоненты / Нарушен профиль"
+                    found.any { it.match.status == MatchStatus.CAUTION } -> "Есть замечания"
+                    found.isNotEmpty() -> "Чистый состав по найденным правилам"
+                    else -> "Совпадений не найдено"
+                }
+                val verdictColor = when {
+                    found.any { it.match.status == MatchStatus.AVOID } -> Color(0xFFFF5252)
+                    found.any { it.match.status == MatchStatus.CAUTION } -> Color(0xFFFFB300)
+                    else -> Color(0xFF00E676)
+                }
                 Text("Результаты сканирования", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Card(colors = CardDefaults.cardColors(containerColor = verdictColor.copy(alpha = 0.12f)), modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(verdict, color = verdictColor, fontWeight = FontWeight.Bold)
+                        val rules = buildList {
+                            if (profile.halalControl && found.none { it.match.additive.isHaram || !it.match.additive.isHalal }) add("Подходит для Халяль по найденным записям справочника")
+                            if (found.any { it.match.additive.hasSugar }) add("Содержит добавленный сахар")
+                            if (found.any { it.match.additive.isAllergen }) add("Обнаружен компонент из списка аллергенов")
+                            if (profile.veganControl && found.any { !it.match.additive.isVegan }) add("Есть компоненты с неподтверждённым веганским статусом")
+                            if (profile.noAddedSugar && found.any { it.match.additive.hasSugar }) add("Нарушен фильтр «Без добавленного сахара»")
+                            if (isEmpty()) add("Сработавших предупреждений нет. Отсутствие совпадений не гарантирует безопасность.")
+                        }
+                        rules.forEach { Text("• $it", color = Color(0xFFB8C2CB), style = MaterialTheme.typography.bodySmall) }
+                    }
+                }
                 Text(if (found.isEmpty()) "Компоненты из базы не найдены" else "Найдено ${found.size} компонентов", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
                 if (found.isEmpty()) Text("Проверьте фокус, освещение или выберите снимок этикетки из галереи.", color = Color(0xFFA8B2BC))
