@@ -1,5 +1,8 @@
 package ru.sostavscan.rf.data
 
+import java.net.URI
+import java.time.LocalDate
+
 
 data class Additive(
     val id: String,
@@ -15,7 +18,11 @@ data class Additive(
     val isVegan: Boolean,
     val hasSugar: Boolean,
     val isAllergen: Boolean,
-    val isHaram: Boolean = false
+    val isHaram: Boolean = false,
+    val evidenceLevel: EvidenceLevel = EvidenceLevel.NOT_REVIEWED,
+    val evidenceSource: String? = null,
+    val evidenceUrl: String? = null,
+    val reviewedAt: String? = null
 )
 
 data class ControlProfile(
@@ -27,6 +34,48 @@ data class ControlProfile(
 )
 
 enum class MatchStatus { SAFE, CAUTION, AVOID }
+
+/** Evidence attached to a catalogue record; independent from its heuristic risk label. */
+enum class EvidenceLevel(val labelRu: String) {
+    NOT_REVIEWED("Источник не проверен"),
+    VERIFIED_PRIMARY("Проверено по первичному источнику"),
+    VERIFIED_SECONDARY("Проверено по вторичному источнику");
+
+    companion object {
+        /**
+         * Never trust a verified status unless all provenance fields are valid.
+         * Unknown levels, incomplete citations and malformed URLs/dates fall back
+         * to NOT_REVIEWED rather than implying a source was checked.
+         */
+        fun fromMetadata(
+            level: String?,
+            source: String?,
+            url: String?,
+            reviewedAt: String?
+        ): EvidenceLevel {
+            val parsedLevel = entries.firstOrNull {
+                it.name.equals(level?.trim(), ignoreCase = true)
+            } ?: return NOT_REVIEWED
+
+            if (parsedLevel == NOT_REVIEWED ||
+                source.isNullOrBlank() ||
+                url.isNullOrBlank() ||
+                reviewedAt.isNullOrBlank()
+            ) return NOT_REVIEWED
+
+            val hasHttpsHost = runCatching {
+                val uri = URI(url.trim())
+                uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank()
+            }.getOrDefault(false)
+            val hasIsoDate = runCatching {
+                val value = reviewedAt.trim()
+                LocalDate.parse(value).toString() == value
+            }.getOrDefault(false)
+
+            return if (hasHttpsHost && hasIsoDate) parsedLevel else NOT_REVIEWED
+        }
+    }
+}
 
 /** How the local matcher found an ingredient; this is not OCR engine confidence. */
 enum class MatchConfidence { EXACT_CODE, EXACT_NAME, SYNONYM, FUZZY }
