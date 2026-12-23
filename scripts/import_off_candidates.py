@@ -47,6 +47,8 @@ def clean_text(value: Any) -> str | None:
 
 
 def finite_nonnegative(value: Any) -> float | None:
+    if isinstance(value, bool):
+        return None
     try:
         number = float(value)
     except (TypeError, ValueError):
@@ -82,7 +84,8 @@ def make_candidate(product: dict[str, Any]) -> dict[str, Any] | None:
     if not isinstance(nutriments, dict):
         nutriments = {}
     nutrition = {target: finite_nonnegative(nutriments.get(source)) for source, target in NUTRIENTS.items()}
-    basis = "100 ml" if clean_text(product.get("quantity")) and "ml" in product["quantity"].lower() else "100 g"
+    quantity = clean_text(product.get("quantity"))
+    basis = "100 ml" if quantity and "ml" in quantity.lower() else "100 g"
     return {
         "gtin": gtin,
         "name": name,
