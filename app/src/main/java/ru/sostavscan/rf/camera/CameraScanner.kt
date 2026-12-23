@@ -196,19 +196,29 @@ private fun processFrame(
     }
     // A native OCR failure must never leave the ImageProxy open and stall CameraX.
     // Tesseract handles Cyrillic locally; ML Kit remains useful for Latin-script E-codes.
-    val russianText = runCatching {
+    val russianResult = runCatching {
         val bitmap = imageProxyToBitmap(proxy)
         if (bitmap == null) {
-            ""
+            ru.sostavscan.rf.ocr.RussianOcrResult("", emptyList())
         } else {
             try {
-                russianOcr.recognize(bitmap)
-            } finally {
-                // A fresh frame bitmap is created for every OCR pass; release it immediately.
-                bitmap.recycle()
-            }
+                val cropLeft = (bitmap.width * 0.10f).toInt()
+                val cropTop = (bitmap.height * 0.27f).toInt()
+                val cropRight = (bitmap.width * 0.90f).toInt()
+                val cropBottom = (bitmap.height * 0.73f).toInt()
+                val crop = Bitmap.createBitmap(bitmap, cropLeft, cropTop, cropRight - cropLeft, cropBottom - cropTop)
+                try {
+                    val recognized = russianOcr.recognizeDetailed(crop, highContrast)
+                    val words = recognized.words.map { word ->
+                        val bounds = Rect(word.bounds).apply { offset(cropLeft, cropTop) }
+                        ru.sostavscan.rf.ocr.RussianOcrWord(word.text, bounds)
+                    }
+                    ru.sostavscan.rf.ocr.RussianOcrResult(recognized.text, words)
+                } finally { crop.recycle() }
+            } finally { bitmap.recycle() }
         }
-    }.getOrDefault("")
+    }.getOrDefault(ru.sostavscan.rf.ocr.RussianOcrResult("", emptyList()))
+    val russianText = russianResult.text
     val width = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.width else proxy.height
     val height = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.height else proxy.width
     val task = runCatching { recognizer.process(input) }.getOrElse {
