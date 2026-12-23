@@ -98,6 +98,7 @@ import ru.sostavscan.rf.ocr.mergeOcrText
 import ru.sostavscan.rf.data.IngredientMatch
 import ru.sostavscan.rf.data.LocalStorage
 import ru.sostavscan.rf.data.MatchStatus
+import ru.sostavscan.rf.data.MatchConfidence
 import ru.sostavscan.rf.data.ScanHistoryEntry
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -945,6 +946,16 @@ private fun ResultRow(match: IngredientMatch, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(if (match.additive.code.isBlank()) match.additive.name else "${match.additive.code} · ${match.additive.name}", fontWeight = FontWeight.SemiBold)
             Text(listOfNotNull(match.reason, match.warning, match.additive.purpose).joinToString(" · "), color = Color(0xFF8F9AA4), style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                when (match.confidence) {
+                    MatchConfidence.EXACT_CODE -> "Совпадение по E-коду"
+                    MatchConfidence.EXACT_NAME -> "Точное совпадение по названию"
+                    MatchConfidence.SYNONYM -> "Совпадение по синониму"
+                    MatchConfidence.FUZZY -> "Приблизительное совпадение — проверьте текст"
+                },
+                color = if (match.confidence == MatchConfidence.FUZZY) Color(0xFFFFB300) else Color(0xFF78909C),
+                style = MaterialTheme.typography.labelSmall
+            )
         }
         StatusBadge(match.status)
     }
