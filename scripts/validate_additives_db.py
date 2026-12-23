@@ -179,11 +179,13 @@ try:
                     or value < 0 or value == float("inf") or value != value
                 ):
                     errors.append(f"{where}.{field}: must be null or a finite non-negative number")
-            provenance = (product.get("sourceName"), product.get("sourceUrl"), product.get("reviewedAt"))
+            provenance = (product.get("sourceName"), product.get("sourceUrl"), product.get("sourceLicense"), product.get("reviewedAt"))
             if any(value is not None for value in provenance):
-                source, source_url, reviewed = provenance
+                source, source_url, license_name, reviewed = provenance
                 if not isinstance(source, str) or not source.strip():
                     errors.append(f"{where}.sourceName: source metadata must be complete")
+                if not isinstance(license_name, str) or not license_name.strip() or license_name.strip().lower() == "null":
+                    errors.append(f"{where}.sourceLicense: source metadata requires usage-rights/license information")
                 try:
                     parsed = urlparse(source_url) if isinstance(source_url, str) else None
                     valid_url = parsed is not None and parsed.scheme.lower() == "https" and bool(parsed.hostname)
