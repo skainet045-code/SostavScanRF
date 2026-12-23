@@ -97,15 +97,20 @@ for index, item in enumerate(records):
                 errors.append(f"{where}.{field}: must be null while evidenceLevel is NOT_REVIEWED")
     else:
         source = item.get("evidenceSource")
-        if not isinstance(source, str) or not source.strip():
+        if not isinstance(source, str) or not source.strip() or source.strip().lower() == "null":
             errors.append(f"{where}.evidenceSource: verified entries require a source title")
         evidence_url = item.get("evidenceUrl")
+        valid_evidence_url = False
         try:
             parsed_url = urlparse(evidence_url) if isinstance(evidence_url, str) else None
+            if parsed_url is not None and parsed_url.scheme.lower() == "https" and parsed_url.hostname:
+                # Accessing .port forces urllib to reject malformed port values.
+                _ = parsed_url.port
+                valid_evidence_url = True
         except ValueError:
-            parsed_url = None
-        if parsed_url is None or parsed_url.scheme.lower() != "https" or not parsed_url.netloc:
-            errors.append(f"{where}.evidenceUrl: verified entries require an HTTPS URL with a host")
+            valid_evidence_url = False
+        if not valid_evidence_url:
+            errors.append(f"{where}.evidenceUrl: verified entries require a valid HTTPS URL with a host")
         reviewed_at = item.get("reviewedAt")
         try:
             parsed_date = date.fromisoformat(reviewed_at) if isinstance(reviewed_at, str) else None
