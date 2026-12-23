@@ -126,7 +126,7 @@ fun BarcodeCameraScanner(
                                                         Barcode.FORMAT_UPC_A,
                                                         Barcode.FORMAT_ITF
                                                     ) }
-                                                    .mapNotNull { it.rawValue?.let(Gtin::normalize) }
+                                                    .mapNotNull { barcode -> barcode.rawValue?.let { Gtin.normalize(it) } }
                                                     .firstOrNull()
                                                 if (code != null && lastDetected.getAndSet(code) != code) {
                                                     onDetectedState(code)
