@@ -8,6 +8,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+
+# Avoid spending runner time on superseded commits in the same branch.
+concurrency:
+  group: android-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 env:
   JAVA_VERSION: "21"
 jobs:
