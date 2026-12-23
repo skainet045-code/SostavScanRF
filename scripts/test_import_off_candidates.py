@@ -1,0 +1,50 @@
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "import_off_candidates.py"
+SPEC = importlib.util.spec_from_file_location("import_off_candidates", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+class OffCandidateImportTests(unittest.TestCase):
+    def test_accepts_valid_gtin_and_requires_ingredients(self):
+        product = {
+            "code": "4601234567893",
+            "product_name": "Тестовый продукт",
+            "ingredients_text": "Вода, сахар",
+            "nutriments": {"energy-kcal_100g": "42", "fat_100g": "-1"},
+        }
+        candidate = MODULE.make_candidate(product)
+        self.assertIsNotNone(candidate)
+        self.assertEqual(candidate["gtin"], "4601234567893")
+        self.assertEqual(candidate["energyKcal"], 42.0)
+        self.assertIsNone(candidate["fatGrams"])
+        self.assertEqual(candidate["reviewedAt"], None)
+        self.assertEqual(candidate["candidateStatus"], "CANDIDATE_REQUIRES_PACKAGE_REVIEW")
+
+    def test_rejects_invalid_gtin_or_missing_ingredients(self):
+        self.assertIsNone(MODULE.make_candidate({
+            "code": "4601234567894", "product_name": "Товар",
+            "ingredients_text": "Вода"
+        }))
+        self.assertIsNone(MODULE.make_candidate({
+            "code": "4601234567893", "product_name": "Товар"
+        }))
+
+    def test_does_not_invent_values(self):
+        candidate = MODULE.make_candidate({
+            "code": "4601234567893", "product_name": "Товар",
+            "ingredients_text": "Вода", "nutriments": {}
+        })
+        self.assertTrue(all(candidate[key] is None for key in (
+            "energyKcal", "fatGrams", "saturatedFatGrams", "carbohydrateGrams",
+            "sugarsGrams", "fiberGrams", "proteinGrams", "saltGrams"
+        )))
+        self.assertIsNone(candidate["reviewedAt"])
+
+
+if __name__ == "__main__":
+    unittest.main()
