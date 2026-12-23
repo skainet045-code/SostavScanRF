@@ -19,6 +19,7 @@ class ProductCatalogRepository(context: Context) {
                     val evidence = ProductEvidenceMetadata.parse(
                         item.optString("sourceName").nullableText(),
                         item.optString("sourceUrl").nullableText(),
+                        item.optString("sourceLicense").nullableText(),
                         item.optString("reviewedAt").nullableText()
                     )
                     put(gtin, ProductRecord(
@@ -37,6 +38,7 @@ class ProductCatalogRepository(context: Context) {
                         saltGrams = item.optNullableDouble("saltGrams"),
                         sourceName = evidence?.sourceName,
                         sourceUrl = evidence?.sourceUrl,
+                        sourceLicense = evidence?.sourceLicense,
                         reviewedAt = evidence?.reviewedAt
                     ))
                 }
