@@ -1,5 +1,6 @@
 package ru.sostavscan.rf.camera
 
+import android.annotation.SuppressLint
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ExperimentalGetImage
@@ -36,7 +37,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
-@ExperimentalGetImage
+@SuppressLint("UnsafeOptInUsageError")
 @Composable
 fun BarcodeCameraScanner(
     hasPermission: Boolean,
