@@ -982,7 +982,7 @@ private fun AdditiveDetails(additive: Additive, onDismiss: () -> Unit) {
         containerColor = Color(0xFF151B21),
         title = { Text(if (additive.code.isBlank()) additive.name else "${additive.code} · ${additive.name}") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 StatusBadge(hazardToStatus(additive.hazard))
                 Text("Основание оценки: ${when (additive.hazard.trim().uppercase(Locale.ROOT)) {
                     "LOW" -> "низкий уровень в справочнике"
