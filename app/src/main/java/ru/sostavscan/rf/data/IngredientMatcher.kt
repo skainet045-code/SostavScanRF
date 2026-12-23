@@ -47,35 +47,45 @@ class IngredientMatcher(private val additives: List<Additive>) {
     fun findMatches(text: String, profile: ControlProfile = ControlProfile()): List<IngredientMatch> {
         if (text.isBlank()) return emptyList()
         val normalized = normalize(text)
-        val found = linkedMapOf<String, Additive>()
+        val found = linkedMapOf<String, Pair<Additive, MatchConfidence>>()
         val codes = Regex("(?<![A-Z0-9])E\\s*[- ]?\\s*0*(\\d{3,4})\\s*([A-ZА-Я]?)(?![A-ZА-Я0-9])").findAll(normalized)
             .map { "E" + it.groupValues[1] + normalizeSuffix(it.groupValues[2]) }
             .toSet()
         additives.forEach { additive ->
             val additiveCode = normalizeCode(additive.code)
-            if (additiveCode.isNotBlank() && additiveCode in codes) found[additive.id] = additive
+            if (additiveCode.isNotBlank() && additiveCode in codes) {
+                found[additive.id] = additive to MatchConfidence.EXACT_CODE
+            }
         }
 
         val paddedText = " $normalized "
         additives.forEach { additive ->
-            val aliases = sequenceOf(additive.name).plus(additive.synonyms.asSequence())
-            val matched = aliases.any { alias ->
+            val aliases = sequenceOf(additive.name to MatchConfidence.EXACT_NAME)
+                .plus(additive.synonyms.asSequence().map { it to MatchConfidence.SYNONYM })
+            val exact = aliases.firstOrNull { (alias, _) ->
                 val candidate = normalize(alias)
-                val fuzzyMinLength = if (additive.hasSugar) 5 else 7
-                val fuzzyMinWordLength = if (additive.hasSugar) 5 else 6
-                candidate.length >= 3 && (
-                    paddedText.contains(" $candidate ") ||
-                        (candidate.length >= fuzzyMinLength &&
-                            fuzzyPhraseMatch(normalized, candidate, fuzzyMinWordLength))
-                    )
+                candidate.length >= 3 && paddedText.contains(" $candidate ")
             }
-            if (matched) found[additive.id] = additive
+            val fuzzyMinLength = if (additive.hasSugar) 5 else 7
+            val fuzzyMinWordLength = if (additive.hasSugar) 5 else 6
+            val fuzzy = if (exact == null) aliases.firstOrNull { (alias, _) ->
+                val candidate = normalize(alias)
+                candidate.length >= fuzzyMinLength &&
+                    fuzzyPhraseMatch(normalized, candidate, fuzzyMinWordLength)
+            } else null
+            val confidence = exact?.second ?: fuzzy?.let { MatchConfidence.FUZZY }
+            if (confidence != null) {
+                val previous = found[additive.id]
+                if (previous == null || confidence.ordinal < previous.second.ordinal) {
+                    found[additive.id] = additive to confidence
+                }
+            }
         }
-        return found.values.map { evaluate(it, profile) }
+        return found.values.map { (additive, confidence) -> evaluate(additive, profile, confidence) }
             .sortedWith(compareBy<IngredientMatch> { it.status.ordinal }.thenBy { it.additive.code }.thenBy { it.additive.name })
     }
 
-    fun evaluate(additive: Additive, profile: ControlProfile): IngredientMatch {
+    fun evaluate(additive: Additive, profile: ControlProfile, confidence: MatchConfidence = MatchConfidence.EXACT_NAME): IngredientMatch {
         val kidsWarning = if (profile.kidsControl && !additive.kidsSafe) {
             "Для этого красителя предусмотрено специальное предупреждение на маркировке о возможном влиянии на активность и внимание детей"
         } else null
@@ -115,7 +125,7 @@ class IngredientMatcher(private val additives: List<Additive>) {
                 (profile.veganControl && !additive.isVegan) -> MatchStatus.CAUTION
             else -> MatchStatus.SAFE
         }
-        return IngredientMatch(additive, status, profileReason ?: riskReason, kidsWarning, profileConflict = profileReason != null)
+        return IngredientMatch(additive, status, profileReason ?: riskReason, kidsWarning, profileConflict = profileReason != null, confidence = confidence)
     }
 
     private fun extractCode(normalized: String): String? {
