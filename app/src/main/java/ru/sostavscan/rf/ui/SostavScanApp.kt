@@ -358,7 +358,7 @@ private fun ScannerTab(
         screenDisposed.set(false)
         onDispose {
             screenDisposed.set(true)
-            galleryOcrExecutor.shutdownNow()
+            galleryOcrExecutor.shutdown()
             currentBitmapLease.getAndSet(null)?.release()
             russianOcr.close()
             recognizer.close()
