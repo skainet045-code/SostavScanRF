@@ -67,6 +67,7 @@ fun CameraScanner(
     onPreviewReady: (PreviewView?) -> Unit,
     frozenBitmap: Bitmap?,
     isFrozen: Boolean,
+    highContrast: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -118,7 +119,7 @@ fun CameraScanner(
                     onPreviewReady(view)
                 }
             )
-            LaunchedEffect(previewView, lifecycleOwner, hasPermission, profile) {
+            LaunchedEffect(previewView, lifecycleOwner, hasPermission, profile, highContrast) {
                 val view = previewView ?: return@LaunchedEffect
                 val providerFuture = ProcessCameraProvider.getInstance(context)
                 providerFuture.addListener({
@@ -143,7 +144,7 @@ fun CameraScanner(
                                 } else {
                                     lastFrameAt = now
                                     runCatching {
-                                        processFrame(proxy, recognizer, russianOcr, matcher, profile, onScan)
+                                        processFrame(proxy, recognizer, russianOcr, matcher, profile, highContrast, onScan)
                                     }.onFailure {
                                         // Unexpected native/OCR exceptions must not exhaust CameraX's frame queue.
                                         runCatching { proxy.close() }
@@ -190,6 +191,7 @@ private fun processFrame(
     russianOcr: OfflineRussianOcr,
     matcher: IngredientMatcher,
     profile: ControlProfile,
+    highContrast: Boolean,
     onScan: (String, List<FoundIngredient>) -> Unit
 ) {
     val mediaImage = proxy.image
