@@ -360,6 +360,7 @@ private fun ScannerTab(
     val frozenBitmap = frozenBitmapLease?.bitmap
     var isFrozen by remember { mutableStateOf(false) }
     var torchEnabled by remember { mutableStateOf(false) }
+    var highContrast by rememberSaveable { mutableStateOf(false) }
     var zoom by remember { mutableStateOf(1f) }
     var rawTextForHistory by rememberSaveable { mutableStateOf("") }
     var editingText by rememberSaveable { mutableStateOf("") }
@@ -504,6 +505,7 @@ private fun ScannerTab(
                     onPreviewReady = { previewView = it },
                     frozenBitmap = frozenBitmap,
                     isFrozen = isFrozen,
+                    highContrast = highContrast,
                     modifier = Modifier.fillMaxSize()
                 )
                 IngredientOverlay(found, Modifier.fillMaxSize())
@@ -600,6 +602,8 @@ private fun ScannerTab(
         }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { highContrast = !highContrast }) { Text(if (highContrast) "Контраст: ВКЛ" else "Контраст: ВЫКЛ") }
+            Spacer(Modifier.weight(1f))
             Text("Зум ${String.format(Locale.US, "%.1f", zoom)}×", style = MaterialTheme.typography.labelMedium, color = Color(0xFFB7C0C8))
             Slider(value = zoom, onValueChange = { zoom = it; camera?.cameraControl?.setZoomRatio(it) }, valueRange = 1f..5f, modifier = Modifier.weight(1f))
             TextButton(onClick = { torchEnabled = !torchEnabled; camera?.cameraControl?.enableTorch(torchEnabled) }) {
