@@ -99,6 +99,7 @@ import ru.sostavscan.rf.data.IngredientMatch
 import ru.sostavscan.rf.data.LocalStorage
 import ru.sostavscan.rf.data.MatchStatus
 import ru.sostavscan.rf.data.MatchConfidence
+import ru.sostavscan.rf.data.EvidenceLevel
 import ru.sostavscan.rf.data.ScanHistoryEntry
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -989,6 +990,24 @@ private fun AdditiveDetails(additive: Additive, onDismiss: () -> Unit) {
                     "HIGH" -> "повышенный уровень в справочнике"
                     else -> "недостаточно подтверждённых данных"
                 }}", color = Color(0xFFB8C2CB))
+                HorizontalDivider(color = Color(0xFF26313A))
+                Text("Доказательность записи", fontWeight = FontWeight.SemiBold)
+                Text(
+                    additive.evidenceLevel.labelRu,
+                    color = if (additive.evidenceLevel == EvidenceLevel.NOT_REVIEWED) Color(0xFFFFB300) else Color(0xFF00E676),
+                    fontWeight = FontWeight.Medium
+                )
+                if (additive.evidenceLevel == EvidenceLevel.NOT_REVIEWED) {
+                    Text(
+                        "Для этой записи не указан проверенный внешний источник и дата проверки. Это справочная информация, а не подтверждённое заключение.",
+                        color = Color(0xFFB8C2CB),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                } else {
+                    Text("Источник: ${additive.evidenceSource.orEmpty()}", color = Color(0xFFB8C2CB))
+                    Text("Ссылка: ${additive.evidenceUrl.orEmpty()}", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.bodySmall)
+                    Text("Дата проверки: ${additive.reviewedAt.orEmpty()}", color = Color(0xFFB8C2CB), style = MaterialTheme.typography.bodySmall)
+                }
                 if (additive.hazard.trim().uppercase(Locale.ROOT) !in setOf("LOW", "MEDIUM", "HIGH")) {
                     Text("Оценка ограничена: в справочнике нет подтверждённых данных об уровне риска. Это не означает, что компонент безопасен.", color = Color(0xFFFFB300))
                 }
