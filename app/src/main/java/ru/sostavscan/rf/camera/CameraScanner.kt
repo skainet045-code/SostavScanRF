@@ -35,6 +35,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
@@ -66,6 +67,7 @@ fun CameraScanner(
     onPreviewReady: (PreviewView?) -> Unit,
     frozenBitmap: Bitmap?,
     isFrozen: Boolean,
+    highContrast: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -117,7 +119,7 @@ fun CameraScanner(
                     onPreviewReady(view)
                 }
             )
-            LaunchedEffect(previewView, lifecycleOwner, hasPermission, profile) {
+            LaunchedEffect(previewView, lifecycleOwner, hasPermission, profile, highContrast) {
                 val view = previewView ?: return@LaunchedEffect
                 val providerFuture = ProcessCameraProvider.getInstance(context)
                 providerFuture.addListener({
@@ -142,7 +144,7 @@ fun CameraScanner(
                                 } else {
                                     lastFrameAt = now
                                     runCatching {
-                                        processFrame(proxy, recognizer, russianOcr, matcher, profile, onScan)
+                                        processFrame(proxy, recognizer, russianOcr, matcher, profile, highContrast, onScan)
                                     }.onFailure {
                                         // Unexpected native/OCR exceptions must not exhaust CameraX's frame queue.
                                         runCatching { proxy.close() }
@@ -168,8 +170,16 @@ fun CameraScanner(
             // Permission affordance is rendered by the parent.
         }
 
-        if (isFrozen) {
-            Canvas(Modifier.fillMaxSize()) { /* Frozen state intentionally keeps the overlay stable. */ }
+        if (!isFrozen && hasPermission) {
+            Canvas(Modifier.fillMaxSize()) {
+                val left = size.width * 0.10f
+                val top = size.height * 0.27f
+                val width = size.width * 0.80f
+                val height = size.height * 0.46f
+                drawRect(Color.White.copy(alpha = 0.8f), Offset(left, top), Size(width, height), style = Stroke(width = 2.dp.toPx()))
+                drawRect(Color.Black.copy(alpha = 0.14f), Offset(0f, 0f), Size(size.width, top))
+                drawRect(Color.Black.copy(alpha = 0.14f), Offset(0f, top + height), Size(size.width, size.height - top - height))
+            }
         }
     }
 }
@@ -181,6 +191,7 @@ private fun processFrame(
     russianOcr: OfflineRussianOcr,
     matcher: IngredientMatcher,
     profile: ControlProfile,
+    highContrast: Boolean,
     onScan: (String, List<FoundIngredient>) -> Unit
 ) {
     val mediaImage = proxy.image
@@ -196,24 +207,34 @@ private fun processFrame(
     }
     // A native OCR failure must never leave the ImageProxy open and stall CameraX.
     // Tesseract handles Cyrillic locally; ML Kit remains useful for Latin-script E-codes.
-    val russianText = runCatching {
+    val russianResult = runCatching {
         val bitmap = imageProxyToBitmap(proxy)
         if (bitmap == null) {
-            ""
+            ru.sostavscan.rf.ocr.RussianOcrResult("", emptyList())
         } else {
             try {
-                russianOcr.recognize(bitmap)
-            } finally {
-                // A fresh frame bitmap is created for every OCR pass; release it immediately.
-                bitmap.recycle()
-            }
+                val cropLeft = (bitmap.width * 0.10f).toInt()
+                val cropTop = (bitmap.height * 0.27f).toInt()
+                val cropRight = (bitmap.width * 0.90f).toInt()
+                val cropBottom = (bitmap.height * 0.73f).toInt()
+                val crop = Bitmap.createBitmap(bitmap, cropLeft, cropTop, cropRight - cropLeft, cropBottom - cropTop)
+                try {
+                    val recognized = russianOcr.recognizeDetailed(crop, highContrast)
+                    val words = recognized.words.map { word ->
+                        val bounds = Rect(word.bounds).apply { offset(cropLeft, cropTop) }
+                        ru.sostavscan.rf.ocr.RussianOcrWord(word.text, bounds)
+                    }
+                    ru.sostavscan.rf.ocr.RussianOcrResult(recognized.text, words)
+                } finally { crop.recycle() }
+            } finally { bitmap.recycle() }
         }
-    }.getOrDefault("")
+    }.getOrDefault(ru.sostavscan.rf.ocr.RussianOcrResult("", emptyList()))
+    val russianText = russianResult.text
     val width = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.width else proxy.height
     val height = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.height else proxy.width
     val task = runCatching { recognizer.process(input) }.getOrElse {
         if (russianText.isNotBlank()) {
-            val fallback = matcher.findMatches(russianText, profile).map { FoundIngredient(it, null) }
+            val fallback = buildRussianFound(russianResult, width, height, matcher, profile)
             runCatching { onScan(russianText, fallback) }
         }
         proxy.close()
@@ -224,10 +245,9 @@ private fun processFrame(
         val mlKitFound = buildFound(result.textBlocks.flatMap { it.lines }, width, height, matcher, profile)
         // Run a second pass over the complete OCR text: ingredient names can
         // wrap across physical label lines and must not disappear at line boundaries.
-        val wholeTextFound = matcher.findMatches(rawText, profile)
-            .map { FoundIngredient(it, null) }
-        // Keep the first (usually geometry-backed ML Kit) match for each additive.
-        runCatching { onScan(rawText, (mlKitFound + wholeTextFound).distinctBy { it.match.additive.id }) }
+        val russianFound = buildRussianFound(russianResult, width, height, matcher, profile)
+        val wholeTextFound = matcher.findMatches(rawText, profile).map { FoundIngredient(it, null) }
+        runCatching { onScan(rawText, (mlKitFound + russianFound + wholeTextFound).distinctBy { it.match.additive.id }) }
     }.addOnFailureListener {
         // Preserve the local Cyrillic result even if the ML Kit task fails.
         if (russianText.isNotBlank()) {
@@ -281,6 +301,43 @@ private fun imageProxyToBitmap(proxy: ImageProxy): Bitmap? {
     }
 }
 
+private fun buildRussianFound(
+    result: ru.sostavscan.rf.ocr.RussianOcrResult,
+    width: Int,
+    height: Int,
+    matcher: IngredientMatcher,
+    profile: ControlProfile
+): List<FoundIngredient> {
+    if (width <= 0 || height <= 0 || result.words.isEmpty()) return emptyList()
+    val matches = matcher.findMatches(result.text, profile)
+    if (matches.isEmpty()) return emptyList()
+
+    // Match each ingredient alias against adjacent Tesseract words and draw
+    // only the union of the words that formed that match, not the whole label.
+    val normalizedWords = result.words.map { matcher.normalize(it.text) }
+    fun boxFor(alias: String): NormalizedBox? {
+        val tokens = matcher.normalize(alias).split(' ').filter(String::isNotBlank)
+        if (tokens.isEmpty() || tokens.size > normalizedWords.size) return null
+        val start = (0..normalizedWords.size - tokens.size).firstOrNull { index ->
+            tokens.indices.all { offset -> normalizedWords[index + offset] == tokens[offset] }
+        } ?: return null
+        val matched = result.words.subList(start, start + tokens.size)
+        val left = matched.minOf { it.bounds.left }.toFloat() / width
+        val top = matched.minOf { it.bounds.top }.toFloat() / height
+        val right = matched.maxOf { it.bounds.right }.toFloat() / width
+        val bottom = matched.maxOf { it.bounds.bottom }.toFloat() / height
+        return NormalizedBox(
+            left.coerceIn(0f, 1f), top.coerceIn(0f, 1f),
+            right.coerceIn(0f, 1f), bottom.coerceIn(0f, 1f)
+        )
+    }
+    return matches.map { match ->
+        val aliases = sequenceOf(match.additive.name, match.additive.code)
+            .plus(match.additive.synonyms.asSequence())
+        val box = aliases.mapNotNull(::boxFor).firstOrNull()
+        FoundIngredient(match, box)
+    }
+}
 internal fun buildFound(
     lines: List<com.google.mlkit.vision.text.Text.Line>,
     width: Int,

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="СоставСкан — офлайн-распознавание состава продуктов и справочная проверка ингредиентов.">
+  <title>СоставСкан — офлайн-проверка состава</title>
+  <style>
+    :root { color-scheme: dark; --bg:#090d11; --panel:#121a20; --text:#edf4f0; --muted:#a7b5b0; --accent:#31d68a; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { max-width:850px; margin:0 auto; padding:56px 22px 80px; }
+    h1 { font-size:clamp(2rem,6vw,3.4rem); line-height:1.1; margin:0 0 12px; }
+    h2 { margin-top:34px; }
+    p, li { color:var(--muted); }
+    a { color:var(--accent); }
+    .tag { color:var(--accent); font-weight:700; letter-spacing:.08em; }
+    .card { background:var(--panel); border:1px solid #26343a; border-radius:18px; padding:20px 22px; margin:22px 0; }
+    footer { margin-top:50px; border-top:1px solid #26343a; padding-top:20px; color:var(--muted); font-size:.9rem; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="tag">СОСТАВСКАН · ANDROID</p>
+  <h1>Проверка состава.<br>Полностью офлайн.</h1>
+  <p>Распознавайте русскоязычные этикетки и E-коды, сверяйте ингредиенты с локальным справочником и используйте профили фильтрации прямо на устройстве.</p>
+  <section class="card">
+    <h2>Приватность по умолчанию</h2>
+    <ul>
+      <li>Русский OCR работает на устройстве с Tesseract.</li>
+      <li>Латинские E-коды распознаются локальным ML Kit.</li>
+      <li>Фотографии, текст состава, история и настройки не отправляются на сервер.</li>
+      <li>Установленное приложение не запрашивает разрешение Android INTERNET.</li>
+    </ul>
+  </section>
+  <h2>Справочная оценка, не сертификация</h2>
+  <p>Каталог и статусы LOW/MEDIUM/HIGH помогают обратить внимание на ингредиенты, но не являются медицинским заключением, оценкой токсичности с учётом дозы или религиозной сертификацией Halal/Vegan. Происхождение ряда добавок зависит от производителя. Всегда сверяйте распознанный текст с оригинальной упаковкой.</p>
+  <h2>Документы</h2>
+  <ul>
+    <li><a href="privacy-policy.md">Политика конфиденциальности</a></li>
+    <li><a href="offer.md">Условия использования</a></li>
+    <li><a href="https://github.com/skainet045-code/SostavScanRF">Исходный код проекта</a></li>
+  </ul>
+  <footer>© 2026 СоставСкан. Документы и справочник предоставляются в информационных целях.</footer>
+</main>
+</body>
+</html>

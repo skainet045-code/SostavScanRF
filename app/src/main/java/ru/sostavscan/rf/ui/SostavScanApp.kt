@@ -2,6 +2,7 @@ package ru.sostavscan.rf.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.ClipboardManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -281,7 +282,39 @@ fun SostavScanApp() {
     if (showResults) {
         ModalBottomSheet(onDismissRequest = { showResults = false }, containerColor = Color(0xFF11161B)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                val verdict = when {
+                    found.any { it.match.status == MatchStatus.AVOID } -> "Нежелательные компоненты / Нарушен профиль"
+                    found.any { it.match.status == MatchStatus.CAUTION } -> "Есть замечания"
+                    found.isNotEmpty() -> "Низкий уровень риска по найденным записям"
+                    else -> "Нет совпадений — состав не подтверждён"
+                }
+                val verdictColor = when {
+                    found.any { it.match.status == MatchStatus.AVOID } -> Color(0xFFFF5252)
+                    found.any { it.match.status == MatchStatus.CAUTION } -> Color(0xFFFFB300)
+                    found.isNotEmpty() -> Color(0xFF00E676)
+                    else -> Color(0xFF8F9AA4)
+                }
                 Text("Результаты сканирования", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Card(colors = CardDefaults.cardColors(containerColor = verdictColor.copy(alpha = 0.12f)), modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(verdict, color = verdictColor, fontWeight = FontWeight.Bold)
+                        val rules = buildList {
+                            if (profile.halalControl && found.isNotEmpty()) {
+                                if (found.all { it.match.additive.isHalal && !it.match.additive.isHaram }) {
+                                    add("По найденным записям явных противопоказаний для Халяль не отмечено; происхождение уточняйте у производителя.")
+                                } else {
+                                    add("Статус некоторых найденных компонентов для Халяль требует проверки.")
+                                }
+                            }
+                            if (profile.noAddedSugar && found.any { it.match.additive.hasSugar }) add("Обнаружены компоненты, учитываемые фильтром «Без добавленного сахара».")
+                            if (profile.allergenControl && found.any { it.match.additive.isAllergen }) add("Обнаружен компонент из списка аллергенов.")
+                            if (profile.veganControl && found.any { !it.match.additive.isVegan }) add("Есть компоненты с неподтверждённым веганским статусом.")
+                            if (found.isEmpty()) add("Совпадений в локальном справочнике нет. Это не подтверждает безопасность или соответствие выбранным профилям.")
+                            else if (isEmpty()) add("Сработавших предупреждений по активным фильтрам нет.")
+                        }
+                        rules.forEach { Text("• $it", color = Color(0xFFB8C2CB), style = MaterialTheme.typography.bodySmall) }
+                    }
+                }
                 Text(if (found.isEmpty()) "Компоненты из базы не найдены" else "Найдено ${found.size} компонентов", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
                 if (found.isEmpty()) Text("Проверьте фокус, освещение или выберите снимок этикетки из галереи.", color = Color(0xFFA8B2BC))
@@ -334,6 +367,7 @@ private fun ScannerTab(
     val frozenBitmap = frozenBitmapLease?.bitmap
     var isFrozen by remember { mutableStateOf(false) }
     var torchEnabled by remember { mutableStateOf(false) }
+    var highContrast by rememberSaveable { mutableStateOf(false) }
     var zoom by remember { mutableStateOf(1f) }
     var rawTextForHistory by rememberSaveable { mutableStateOf("") }
     var editingText by rememberSaveable { mutableStateOf("") }
@@ -478,6 +512,7 @@ private fun ScannerTab(
                     onPreviewReady = { previewView = it },
                     frozenBitmap = frozenBitmap,
                     isFrozen = isFrozen,
+                    highContrast = highContrast,
                     modifier = Modifier.fillMaxSize()
                 )
                 IngredientOverlay(found, Modifier.fillMaxSize())
@@ -514,6 +549,18 @@ private fun ScannerTab(
                             Text("Распознанный состав", fontWeight = FontWeight.SemiBold)
                             Text("Проверьте текст перед сохранением результата.", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.bodySmall)
                         }
+                        TextButton(onClick = {
+                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            val pasted = clipboard?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
+                            if (pasted.isNotBlank()) {
+                                val checked = IngredientMatcher(additives).findMatches(pasted, profile).map { FoundIngredient(it, null) }
+                                rawTextForHistory = pasted
+                                editingText = pasted
+                                scanSaved = false
+                                showTextEditor = false
+                                onScan(pasted, checked)
+                            }
+                        }) { Text("Вставить текст состава") }
                         TextButton(onClick = {
                             editingText = rawTextForHistory
                             showTextEditor = !showTextEditor
@@ -562,6 +609,8 @@ private fun ScannerTab(
         }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { highContrast = !highContrast }) { Text(if (highContrast) "Контраст: ВКЛ" else "Контраст: ВЫКЛ") }
+            Spacer(Modifier.weight(1f))
             Text("Зум ${String.format(Locale.US, "%.1f", zoom)}×", style = MaterialTheme.typography.labelMedium, color = Color(0xFFB7C0C8))
             Slider(value = zoom, onValueChange = { zoom = it; camera?.cameraControl?.setZoomRatio(it) }, valueRange = 1f..5f, modifier = Modifier.weight(1f))
             TextButton(onClick = { torchEnabled = !torchEnabled; camera?.cameraControl?.enableTorch(torchEnabled) }) {
