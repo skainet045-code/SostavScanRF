@@ -2,6 +2,7 @@ package ru.sostavscan.rf.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.ClipboardManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -539,6 +540,18 @@ private fun ScannerTab(
                             Text("Распознанный состав", fontWeight = FontWeight.SemiBold)
                             Text("Проверьте текст перед сохранением результата.", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.bodySmall)
                         }
+                        TextButton(onClick = {
+                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            val pasted = clipboard?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
+                            if (pasted.isNotBlank()) {
+                                val checked = IngredientMatcher(additives).findMatches(pasted, profile).map { FoundIngredient(it, null) }
+                                rawTextForHistory = pasted
+                                editingText = pasted
+                                scanSaved = false
+                                showTextEditor = false
+                                onScan(pasted, checked)
+                            }
+                        }) { Text("Вставить текст состава") }
                         TextButton(onClick = {
                             editingText = rawTextForHistory
                             showTextEditor = !showTextEditor
