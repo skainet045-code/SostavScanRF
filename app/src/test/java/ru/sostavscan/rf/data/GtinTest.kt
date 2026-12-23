@@ -40,29 +40,31 @@ class GtinTest {
     }
     @Test fun acceptsCompleteProductEvidenceMetadata() {
         val evidence = ProductEvidenceMetadata.parse(
-            "Official product label", "https://example.org/products/123", "2026-12-23"
+            "Official product label", "https://example.org/products/123", "Manufacturer label / permission", "2026-12-23"
         )
         assertEquals("Official product label", evidence?.sourceName)
         assertEquals("https://example.org/products/123", evidence?.sourceUrl)
+        assertEquals("Manufacturer label / permission", evidence?.sourceLicense)
         assertEquals("2026-12-23", evidence?.reviewedAt)
     }
 
     @Test fun rejectsIncompleteProductEvidenceMetadata() {
-        assertNull(ProductEvidenceMetadata.parse("Source", null, "2026-12-23"))
-        assertNull(ProductEvidenceMetadata.parse("Source", "https://example.org", null))
-        assertNull(ProductEvidenceMetadata.parse(null, "https://example.org", "2026-12-23"))
+        assertNull(ProductEvidenceMetadata.parse("Source", null, "Permission", "2026-12-23"))
+        assertNull(ProductEvidenceMetadata.parse("Source", "https://example.org", "Permission", null))
+        assertNull(ProductEvidenceMetadata.parse("Source", "https://example.org", null, "2026-12-23"))
+        assertNull(ProductEvidenceMetadata.parse(null, "https://example.org", "Permission", "2026-12-23"))
     }
 
     @Test fun rejectsUnsafeOrMalformedProductEvidenceUrls() {
-        assertNull(ProductEvidenceMetadata.parse("Source", "http://example.org", "2026-12-23"))
-        assertNull(ProductEvidenceMetadata.parse("Source", "https:///missing-host", "2026-12-23"))
-        assertNull(ProductEvidenceMetadata.parse("Source", "https://user:pass@example.org", "2026-12-23"))
+        assertNull(ProductEvidenceMetadata.parse("Source", "http://example.org", "Permission", "2026-12-23"))
+        assertNull(ProductEvidenceMetadata.parse("Source", "https:///missing-host", "Permission", "2026-12-23"))
+        assertNull(ProductEvidenceMetadata.parse("Source", "https://user:pass@example.org", "Permission", "2026-12-23"))
     }
 
     @Test fun rejectsInvalidProductEvidenceDatesAndPlaceholderValues() {
-        assertNull(ProductEvidenceMetadata.parse("Source", "https://example.org", "2026-02-30"))
-        assertNull(ProductEvidenceMetadata.parse("null", "https://example.org", "2026-12-23"))
-        assertNull(ProductEvidenceMetadata.parse("Source", "https://example.org", "null"))
+        assertNull(ProductEvidenceMetadata.parse("Source", "https://example.org", "Permission", "2026-02-30"))
+        assertNull(ProductEvidenceMetadata.parse("null", "https://example.org", "Permission", "2026-12-23"))
+        assertNull(ProductEvidenceMetadata.parse("Source", "https://example.org", "Permission", "null"))
     }
 
 }
