@@ -87,7 +87,7 @@ for index, item in enumerate(records):
         errors.append(f"{where}.hazard: expected one of {sorted(valid_hazards)}, got {hazard!r}")
 
     evidence_level = item.get("evidenceLevel")
-    if evidence_level not in valid_evidence_levels:
+    if not isinstance(evidence_level, str) or evidence_level not in valid_evidence_levels:
         errors.append(f"{where}.evidenceLevel: expected one of {sorted(valid_evidence_levels)}, got {evidence_level!r}")
     elif evidence_level == "NOT_REVIEWED":
         for field in evidence_fields:
@@ -100,7 +100,10 @@ for index, item in enumerate(records):
         if not isinstance(source, str) or not source.strip():
             errors.append(f"{where}.evidenceSource: verified entries require a source title")
         evidence_url = item.get("evidenceUrl")
-        parsed_url = urlparse(evidence_url) if isinstance(evidence_url, str) else None
+        try:
+            parsed_url = urlparse(evidence_url) if isinstance(evidence_url, str) else None
+        except ValueError:
+            parsed_url = None
         if parsed_url is None or parsed_url.scheme.lower() != "https" or not parsed_url.netloc:
             errors.append(f"{where}.evidenceUrl: verified entries require an HTTPS URL with a host")
         reviewed_at = item.get("reviewedAt")
