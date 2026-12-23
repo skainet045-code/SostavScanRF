@@ -241,4 +241,17 @@ class IngredientMatcherTest {
         assertTrue(result.reason!!.contains("Недостаточно данных"))
     }
 
+
+    @Test fun reportsHowEachIngredientMatchWasFound() {
+        assertEquals(MatchConfidence.EXACT_CODE, matcher.findMatches("E621").single().confidence)
+        assertEquals(MatchConfidence.EXACT_NAME, matcher.findMatches("Нитрит натрия", ControlProfile()).firstOrNull {
+            it.additive.id == "e250"
+        }?.confidence)
+        assertEquals(MatchConfidence.SYNONYM, matcher.findMatches("кошениль", ControlProfile()).single().confidence)
+
+        val noSynonyms = sample[1].copy(synonyms = emptyList())
+        val fuzzyMatcher = IngredientMatcher(listOf(noSynonyms))
+        assertEquals(MatchConfidence.FUZZY, fuzzyMatcher.findMatches("нитрит натриа").single().confidence)
+    }
+
 }
