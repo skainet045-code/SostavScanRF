@@ -105,6 +105,8 @@ dependencies {
     implementation("androidx.camera:camera-view:1.4.1")
 
     // Bundled on-device ML Kit model; works offline after installation (Latin script only).
+    // Bundled barcode model: detection is available immediately and works offline.
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
     implementation("com.google.mlkit:text-recognition:16.0.1")
     // Bundled Tesseract LSTM engine for offline Russian/Cyrillic OCR.
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")

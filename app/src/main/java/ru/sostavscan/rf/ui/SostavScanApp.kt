@@ -17,6 +17,7 @@ import androidx.camera.core.Camera
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +46,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -86,6 +88,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import ru.sostavscan.rf.camera.CameraScanner
+import ru.sostavscan.rf.camera.BarcodeCameraScanner
 import ru.sostavscan.rf.camera.IngredientOverlay
 import ru.sostavscan.rf.data.Additive
 import ru.sostavscan.rf.data.AdditiveRepository
@@ -101,6 +104,9 @@ import ru.sostavscan.rf.data.MatchStatus
 import ru.sostavscan.rf.data.MatchConfidence
 import ru.sostavscan.rf.data.EvidenceLevel
 import ru.sostavscan.rf.data.ScanHistoryEntry
+import ru.sostavscan.rf.data.ProductCatalogRepository
+import ru.sostavscan.rf.data.ProductRecord
+import ru.sostavscan.rf.data.Gtin
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -119,13 +125,14 @@ private class BitmapLease(val bitmap: Bitmap) {
     }
 }
 
-private enum class MainTab(val label: String) { SCAN("Сканер"), DIRECTORY("Справочник"), HISTORY("История"), FILTERS("Фильтры") }
+private enum class MainTab(val label: String) { SCAN("Сканер"), PRODUCTS("Штрихкод"), DIRECTORY("Справочник"), HISTORY("История"), FILTERS("Фильтры") }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SostavScanApp() {
     val context = LocalContext.current
     val repository = remember { AdditiveRepository(context) }
+    val productCatalog = remember { ProductCatalogRepository(context) }
     val storage = remember { LocalStorage(context) }
     val matcher = remember(repository.all) { IngredientMatcher(repository.all) }
     var profile by remember { mutableStateOf(storage.loadProfile()) }
@@ -226,6 +233,7 @@ fun SostavScanApp() {
                     val icon = when (tab) {
                         MainTab.SCAN -> Icons.Default.CameraAlt
                         MainTab.DIRECTORY -> Icons.Default.Book
+                        MainTab.PRODUCTS -> Icons.Default.QrCodeScanner
                         MainTab.HISTORY -> Icons.Default.History
                         MainTab.FILTERS -> Icons.Default.Tune
                     }
@@ -254,6 +262,7 @@ fun SostavScanApp() {
                     onPersist = { text, items -> persistScan(text, items) },
                     showResults = { showResults = true }
                 )
+                MainTab.PRODUCTS -> ProductLookupTab(productCatalog, hasCameraPermission) { permissionLauncher.launch(Manifest.permission.CAMERA) }
                 MainTab.DIRECTORY -> DirectoryTab(repository.all, matcher) { selectedAdditive = it }
                 MainTab.HISTORY -> HistoryTab(
                     history = history,
@@ -546,27 +555,42 @@ private fun ScannerTab(
                 modifier = Modifier.fillMaxWidth().padding(top = 9.dp)
             ) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Распознанный состав", fontWeight = FontWeight.SemiBold)
-                            Text("Проверьте текст перед сохранением результата.", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.bodySmall)
+                    Column(Modifier.fillMaxWidth()) {
+                        Text("Распознанный состав", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Проверьте текст перед сохранением результата.",
+                            color = Color(0xFF8F9AA4),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TextButton(
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                    val pasted = clipboard?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
+                                    if (pasted.isNotBlank()) {
+                                        val checked = IngredientMatcher(additives).findMatches(pasted, profile)
+                                            .map { FoundIngredient(it, null) }
+                                        rawTextForHistory = pasted
+                                        editingText = pasted
+                                        scanSaved = false
+                                        showTextEditor = false
+                                        onScan(pasted, checked)
+                                    }
+                                }
+                            ) { Text("Вставить текст") }
+                            TextButton(
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    editingText = rawTextForHistory
+                                    showTextEditor = !showTextEditor
+                                }
+                            ) { Text(if (showTextEditor) "Свернуть" else "Исправить текст") }
                         }
-                        TextButton(onClick = {
-                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            val pasted = clipboard?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
-                            if (pasted.isNotBlank()) {
-                                val checked = IngredientMatcher(additives).findMatches(pasted, profile).map { FoundIngredient(it, null) }
-                                rawTextForHistory = pasted
-                                editingText = pasted
-                                scanSaved = false
-                                showTextEditor = false
-                                onScan(pasted, checked)
-                            }
-                        }) { Text("Вставить текст состава") }
-                        TextButton(onClick = {
-                            editingText = rawTextForHistory
-                            showTextEditor = !showTextEditor
-                        }) { Text(if (showTextEditor) "Свернуть" else "Исправить") }
                     }
                     if (showTextEditor) {
                         OutlinedTextField(
@@ -713,6 +737,115 @@ internal fun exifOrientationMatrixValues(orientation: Int): FloatArray? = when (
 }
 
 @Composable
+private fun ProductLookupTab(catalog: ProductCatalogRepository, hasCameraPermission: Boolean, onRequestPermission: () -> Unit) {
+    var barcode by rememberSaveable { mutableStateOf("") }
+    var searchedCode by rememberSaveable { mutableStateOf("") }
+    val normalized = Gtin.normalize(barcode)
+    val product = remember(searchedCode, catalog) {
+        searchedCode.takeIf { it.isNotBlank() }?.let(catalog::findByBarcode)
+    }
+    val knownCount = remember(catalog) { catalog.all().size }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Text("Поиск товара по штрихкоду", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Поиск выполняется только в локальной базе приложения. Интернет-поиск отключён.", color = Color(0xFFA8B2BC))
+        Spacer(Modifier.height(14.dp))
+        Text("Сканирование камерой", fontWeight = FontWeight.SemiBold)
+        Box(Modifier.fillMaxWidth().height(230.dp).background(Color(0xFF11161B), RoundedCornerShape(18.dp))) {
+            BarcodeCameraScanner(
+                hasPermission = hasCameraPermission,
+                onRequestPermission = onRequestPermission,
+                onDetected = { code ->
+                    barcode = code
+                    searchedCode = code
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        Text("Наведите камеру на EAN-8, EAN-13, UPC-A или ITF-штрихкод. Модель встроена в приложение и работает офлайн.", color = Color(0xFFA8B2BC), style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(14.dp))
+        OutlinedTextField(
+            value = barcode,
+            onValueChange = { barcode = it.filter { ch -> ch in '0'..'9' || ch.isWhitespace() }.take(24) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("EAN / UPC / GTIN") },
+            placeholder = { Text("Например, 4006381333931") },
+            supportingText = { Text("Поддерживаются GTIN-8, GTIN-12, GTIN-13 и GTIN-14") }
+        )
+        Button(
+            onClick = { searchedCode = normalized.orEmpty() },
+            enabled = normalized != null,
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Найти в офлайн-базе") }
+        Spacer(Modifier.height(12.dp))
+        if (searchedCode.isNotBlank()) {
+            if (product == null) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text("Товар не найден в локальной базе", fontWeight = FontWeight.Bold)
+                        Text("Штрихкод $searchedCode распознан и прошёл проверку контрольной цифры, но карточки товара в установленном каталоге нет.", color = Color(0xFFA8B2BC))
+                        Text("Это не означает, что товар неизвестен или плох: база пока содержит только записи, добавленные в приложение.", color = Color(0xFFA8B2BC), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            } else {
+                ProductRecordCard(product)
+            }
+        } else {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("Локальный каталог: $knownCount товаров", fontWeight = FontWeight.Bold)
+                    Text("Сейчас каталог подготовлен, но проверенные товарные карточки ещё не добавлены. Мы не подставляем вымышленные составы и пищевую ценность.", color = Color(0xFFA8B2BC))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProductRecordCard(product: ProductRecord) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp)) {
+            Text(product.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            product.brand?.let { Text(it, color = Color(0xFFA8B2BC)) }
+            Text("GTIN: ${product.gtin}", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall)
+            HorizontalDivider(Modifier.padding(vertical = 10.dp))
+            Text("Пищевая ценность · ${product.servingBasis}", fontWeight = FontWeight.SemiBold)
+            val facts = listOf(
+                "Энергетическая ценность" to product.energyKcal?.let { "${it} ккал" },
+                "Жиры" to product.fatGrams?.let { "${it} г" },
+                "Насыщенные жиры" to product.saturatedFatGrams?.let { "${it} г" },
+                "Углеводы" to product.carbohydrateGrams?.let { "${it} г" },
+                "Сахара" to product.sugarsGrams?.let { "${it} г" },
+                "Клетчатка" to product.fiberGrams?.let { "${it} г" },
+                "Белки" to product.proteinGrams?.let { "${it} г" },
+                "Соль" to product.saltGrams?.let { "${it} г" }
+            )
+            val availableFacts = facts.filter { it.second != null }
+            if (availableFacts.isEmpty()) Text("Данные о пищевой ценности не внесены.", color = Color(0xFFA8B2BC))
+            availableFacts.forEach { (label, value) ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(label, color = Color(0xFFA8B2BC))
+                    Text(value.orEmpty(), fontWeight = FontWeight.Medium)
+                }
+            }
+            product.ingredients?.let {
+                HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                Text("Состав", fontWeight = FontWeight.SemiBold)
+                Text(it)
+            }
+            product.sourceName?.let { Text("Источник: $it", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall) }
+            product.sourceUrl?.let { Text("Ссылка источника: $it", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall) }
+            product.sourceLicense?.let { Text("Право использования: $it", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall) }
+            product.reviewedAt?.let { Text("Проверено: $it", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall) }
+            if (product.sourceName == null) {
+                Text("Источник и дата проверки не подтверждены.", color = Color(0xFFB8A77A), style = MaterialTheme.typography.labelSmall)
+            }
+        }
+    }
+}
+
+@Composable
 private fun DirectoryTab(additives: List<Additive>, matcher: IngredientMatcher, onSelect: (Additive) -> Unit) {
     var query by remember { mutableStateOf("") }
     var selectedHazard by remember { mutableStateOf("Все") }
@@ -735,11 +868,23 @@ private fun DirectoryTab(additives: List<Additive>, matcher: IngredientMatcher, 
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Код E621 или глутамат натрия") }, singleLine = true)
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            hazards.forEach { hazard -> FilterChip(selected = selectedHazard == hazard, onClick = { selectedHazard = hazard }, label = { Text(hazard) }) }
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            hazards.forEach { hazard ->
+                FilterChip(
+                    selected = selectedHazard == hazard,
+                    onClick = { selectedHazard = hazard },
+                    label = { Text(hazard, maxLines = 1, softWrap = false) }
+                )
+            }
         }
         Text("${filtered.size} записей", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(vertical = 8.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             items(filtered, key = { it.id }) { additive -> AdditiveRow(additive, onClick = { onSelect(additive) }) }
         }
     }
@@ -794,12 +939,15 @@ private fun HistoryTab(
             singleLine = true
         )
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             listOf("Все", "Можно брать", "Не брать", "Без метки").forEach { filter ->
                 FilterChip(
                     selected = selectedList == filter,
                     onClick = { selectedList = filter },
-                    label = { Text(filter) }
+                    label = { Text(filter, maxLines = 1, softWrap = false) }
                 )
             }
         }
@@ -809,7 +957,10 @@ private fun HistoryTab(
         } else if (filtered.isEmpty()) {
             EmptyState("Ничего не найдено", "Измените запрос или выберите другой фильтр.")
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
                 items(filtered, key = { it.id }) { entry ->
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable { selectedEntry = entry },
@@ -851,7 +1002,10 @@ private fun HistoryTab(
             containerColor = Color(0xFF151B21),
             title = { Text("Проверка от " + SimpleDateFormat("dd.MM.yy HH:mm", Locale.getDefault()).format(Date(entry.scannedAt))) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
                     Text(entry.verdict, fontWeight = FontWeight.Bold)
                     if (entry.profileSummary.isNotBlank()) {
                         Text("Профиль на момент проверки", fontWeight = FontWeight.SemiBold)
@@ -899,7 +1053,9 @@ private fun HistoryTab(
 
 @Composable
 private fun FiltersTab(profile: ControlProfile, onChange: (ControlProfile) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
+    ) {
         Text("Мои фильтры", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("Выберите, на что обращать внимание при сканировании.", color = Color(0xFFA8B2BC))
         Spacer(Modifier.height(16.dp))
