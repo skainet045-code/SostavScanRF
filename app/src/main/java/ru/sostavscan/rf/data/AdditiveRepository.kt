@@ -10,6 +10,15 @@ class AdditiveRepository(context: Context) {
             for (index in 0 until array.length()) {
                 val item = array.getJSONObject(index)
                 val aliases = item.optJSONArray("synonyms") ?: JSONArray()
+                val source = item.optString("evidenceSource").takeIf { it.isNotBlank() && it != "null" }
+                val url = item.optString("evidenceUrl").takeIf { it.isNotBlank() && it != "null" }
+                val reviewedAt = item.optString("reviewedAt").takeIf { it.isNotBlank() && it != "null" }
+                val evidenceLevel = EvidenceLevel.fromMetadata(
+                    item.optString("evidenceLevel").takeIf { it.isNotBlank() && it != "null" },
+                    source,
+                    url,
+                    reviewedAt
+                )
                 add(
                     Additive(
                         id = item.optString("id"),
@@ -25,7 +34,11 @@ class AdditiveRepository(context: Context) {
                         isVegan = item.optBoolean("isVegan", false),
                         hasSugar = item.optBoolean("hasSugar", false),
                         isAllergen = item.optBoolean("isAllergen", false),
-                        isHaram = item.optBoolean("isHaram", false)
+                        isHaram = item.optBoolean("isHaram", false),
+                        evidenceLevel = evidenceLevel,
+                        evidenceSource = source.takeIf { evidenceLevel != EvidenceLevel.NOT_REVIEWED },
+                        evidenceUrl = url.takeIf { evidenceLevel != EvidenceLevel.NOT_REVIEWED },
+                        reviewedAt = reviewedAt.takeIf { evidenceLevel != EvidenceLevel.NOT_REVIEWED }
                     )
                 )
             }
