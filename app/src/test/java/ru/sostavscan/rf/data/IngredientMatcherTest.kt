@@ -254,4 +254,73 @@ class IngredientMatcherTest {
         assertEquals(MatchConfidence.FUZZY, fuzzyMatcher.findMatches("нитрит натриа").single().confidence)
     }
 
+
+    @Test fun catalogEntriesHaveExplicitEvidenceStateAndVerifiedEntriesHaveCitations() {
+        val source = org.json.JSONArray(java.io.File("src/main/assets/additives_db.json").readText(Charsets.UTF_8))
+        val allowedLevels = setOf("NOT_REVIEWED", "VERIFIED_PRIMARY", "VERIFIED_SECONDARY")
+        for (index in 0 until source.length()) {
+            val item = source.getJSONObject(index)
+            assertTrue("record $index missing evidenceLevel", item.has("evidenceLevel"))
+            val level = item.optString("evidenceLevel")
+            assertTrue("record $index has unknown evidence level: $level", level in allowedLevels)
+            if (level == "NOT_REVIEWED") {
+                assertTrue("unreviewed record $index must not claim a source", item.isNull("evidenceSource"))
+                assertTrue("unreviewed record $index must not claim a URL", item.isNull("evidenceUrl"))
+                assertTrue("unreviewed record $index must not claim a review date", item.isNull("reviewedAt"))
+            } else {
+                assertTrue("verified record $index needs a source title", item.optString("evidenceSource").isNotBlank())
+                assertTrue("verified record $index needs HTTPS URL", item.optString("evidenceUrl").startsWith("https://"))
+                val date = item.optString("reviewedAt")
+                assertTrue("verified record $index needs ISO date", runCatching {
+                    java.time.LocalDate.parse(date)
+                }.isSuccess)
+            }
+        }
+    }
+
+
+    @Test fun evidenceLevelAcceptsOnlyCompleteHttpsCitationsWithRealIsoDates() {
+        assertEquals(
+            EvidenceLevel.VERIFIED_PRIMARY,
+            EvidenceLevel.fromMetadata(
+                "VERIFIED_PRIMARY",
+                "Официальная спецификация",
+                "https://example.org/specification",
+                "2026-12-23"
+            )
+        )
+        assertEquals(
+            EvidenceLevel.VERIFIED_SECONDARY,
+            EvidenceLevel.fromMetadata(
+                "VERIFIED_SECONDARY",
+                "Научный обзор",
+                "https://example.org/review",
+                "2025-02-28"
+            )
+        )
+        assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata(null, null, null, null))
+        assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("UNKNOWN", "Источник", "https://example.org", "2026-12-23"))
+        assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", null, "https://example.org", "2026-12-23"))
+        assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", "Источник", "http://example.org", "2026-12-23"))
+        assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", "Источник", "https://", "2026-12-23"))
+        assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", "null", "https://example.org", "2026-12-23"))
+        assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", "Источник", "https://:", "2026-12-23"))
+        assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", "Источник", "https://example.org", "2026-02-30"))
+        assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", "Источник", "https://example.org", "23.12.2026"))
+    }
+
+    @Test fun additiveDefaultsToUnreviewedEvidenceWithoutCitation() {
+        val additive = sample.first()
+        assertEquals(EvidenceLevel.NOT_REVIEWED, additive.evidenceLevel)
+        assertEquals(null, additive.evidenceSource)
+        assertEquals(null, additive.evidenceUrl)
+        assertEquals(null, additive.reviewedAt)
+    }
+
+    @Test fun evidenceLevelsHaveClearRussianLabels() {
+        assertEquals("Источник не проверен", EvidenceLevel.NOT_REVIEWED.labelRu)
+        assertEquals("Проверено по первичному источнику", EvidenceLevel.VERIFIED_PRIMARY.labelRu)
+        assertEquals("Проверено по вторичному источнику", EvidenceLevel.VERIFIED_SECONDARY.labelRu)
+    }
+
 }

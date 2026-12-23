@@ -3,6 +3,8 @@
 import json
 import re
 import sys
+from datetime import date
+from urllib.parse import urlparse
 from pathlib import Path
 
 catalog = Path("app/src/main/assets/additives_db.json")
@@ -23,6 +25,8 @@ seen_aliases = {}
 required_text = ("id", "name", "category", "description", "purpose")
 boolean_fields = ("kidsSafe", "isHalal", "isVegan", "hasSugar", "isAllergen", "isHaram")
 valid_hazards = {"LOW", "MEDIUM", "HIGH", "UNKNOWN"}
+valid_evidence_levels = {"NOT_REVIEWED", "VERIFIED_PRIMARY", "VERIFIED_SECONDARY"}
+evidence_fields = ("evidenceSource", "evidenceUrl", "reviewedAt")
 required_child_warning_codes = {"E102", "E104", "E110", "E122", "E124", "E129"}
 catalog_child_warning_codes = set()
 code_pattern = re.compile(r"^E\d{3,4}[A-Z]?$", re.IGNORECASE)
@@ -81,6 +85,39 @@ for index, item in enumerate(records):
     hazard = item.get("hazard")
     if not isinstance(hazard, str) or hazard.strip().upper() not in valid_hazards:
         errors.append(f"{where}.hazard: expected one of {sorted(valid_hazards)}, got {hazard!r}")
+
+    evidence_level = item.get("evidenceLevel")
+    if not isinstance(evidence_level, str) or evidence_level not in valid_evidence_levels:
+        errors.append(f"{where}.evidenceLevel: expected one of {sorted(valid_evidence_levels)}, got {evidence_level!r}")
+    elif evidence_level == "NOT_REVIEWED":
+        for field in evidence_fields:
+            if field not in item:
+                errors.append(f"{where}.{field}: key is required (use null until reviewed)")
+            elif item[field] is not None:
+                errors.append(f"{where}.{field}: must be null while evidenceLevel is NOT_REVIEWED")
+    else:
+        source = item.get("evidenceSource")
+        if not isinstance(source, str) or not source.strip() or source.strip().lower() == "null":
+            errors.append(f"{where}.evidenceSource: verified entries require a source title")
+        evidence_url = item.get("evidenceUrl")
+        valid_evidence_url = False
+        try:
+            parsed_url = urlparse(evidence_url) if isinstance(evidence_url, str) else None
+            if parsed_url is not None and parsed_url.scheme.lower() == "https" and parsed_url.hostname:
+                # Accessing .port forces urllib to reject malformed port values.
+                _ = parsed_url.port
+                valid_evidence_url = True
+        except ValueError:
+            valid_evidence_url = False
+        if not valid_evidence_url:
+            errors.append(f"{where}.evidenceUrl: verified entries require a valid HTTPS URL with a host")
+        reviewed_at = item.get("reviewedAt")
+        try:
+            parsed_date = date.fromisoformat(reviewed_at) if isinstance(reviewed_at, str) else None
+        except ValueError:
+            parsed_date = None
+        if parsed_date is None or parsed_date.isoformat() != reviewed_at:
+            errors.append(f"{where}.reviewedAt: verified entries require a real YYYY-MM-DD date")
 
     for field in boolean_fields:
         if not isinstance(item.get(field), bool):
