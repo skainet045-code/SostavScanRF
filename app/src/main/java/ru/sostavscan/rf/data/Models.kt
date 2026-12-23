@@ -59,6 +59,7 @@ enum class EvidenceLevel(val labelRu: String) {
 
             if (parsedLevel == NOT_REVIEWED ||
                 source.isNullOrBlank() ||
+                source.trim().equals("null", ignoreCase = true) ||
                 url.isNullOrBlank() ||
                 reviewedAt.isNullOrBlank()
             ) return NOT_REVIEWED
