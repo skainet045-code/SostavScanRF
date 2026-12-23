@@ -83,7 +83,6 @@ def make_candidate(product: dict[str, Any]) -> dict[str, Any] | None:
     nutriments = product.get("nutriments")
     if not isinstance(nutriments, dict):
         nutriments = {}
-    nutrition = {target: finite_nonnegative(nutriments.get(source)) for source, target in NUTRIENTS.items()}
     quantity = clean_text(product.get("quantity"))
     use_ml = bool(quantity and "ml" in quantity.lower()) and any(
         key.endswith("_100ml") for key in nutriments
