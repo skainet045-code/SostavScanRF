@@ -38,4 +38,31 @@ class GtinTest {
         assertEquals("4006381333931", Gtin.normalize(" 4006 3813 3393 1 "))
         assertNull(Gtin.normalize("4006381333932"))
     }
+    @Test fun acceptsCompleteProductEvidenceMetadata() {
+        val evidence = ProductEvidenceMetadata.parse(
+            "Official product label", "https://example.org/products/123", "2026-12-23"
+        )
+        assertEquals("Official product label", evidence?.sourceName)
+        assertEquals("https://example.org/products/123", evidence?.sourceUrl)
+        assertEquals("2026-12-23", evidence?.reviewedAt)
+    }
+
+    @Test fun rejectsIncompleteProductEvidenceMetadata() {
+        assertNull(ProductEvidenceMetadata.parse("Source", null, "2026-12-23"))
+        assertNull(ProductEvidenceMetadata.parse("Source", "https://example.org", null))
+        assertNull(ProductEvidenceMetadata.parse(null, "https://example.org", "2026-12-23"))
+    }
+
+    @Test fun rejectsUnsafeOrMalformedProductEvidenceUrls() {
+        assertNull(ProductEvidenceMetadata.parse("Source", "http://example.org", "2026-12-23"))
+        assertNull(ProductEvidenceMetadata.parse("Source", "https:///missing-host", "2026-12-23"))
+        assertNull(ProductEvidenceMetadata.parse("Source", "https://user:pass@example.org", "2026-12-23"))
+    }
+
+    @Test fun rejectsInvalidProductEvidenceDatesAndPlaceholderValues() {
+        assertNull(ProductEvidenceMetadata.parse("Source", "https://example.org", "2026-02-30"))
+        assertNull(ProductEvidenceMetadata.parse("null", "https://example.org", "2026-12-23"))
+        assertNull(ProductEvidenceMetadata.parse("Source", "https://example.org", "null"))
+    }
+
 }
