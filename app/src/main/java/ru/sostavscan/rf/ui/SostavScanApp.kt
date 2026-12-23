@@ -936,12 +936,15 @@ private fun HistoryTab(
             singleLine = true
         )
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             listOf("Все", "Можно брать", "Не брать", "Без метки").forEach { filter ->
                 FilterChip(
                     selected = selectedList == filter,
                     onClick = { selectedList = filter },
-                    label = { Text(filter) }
+                    label = { Text(filter, maxLines = 1, softWrap = false) }
                 )
             }
         }
@@ -993,7 +996,10 @@ private fun HistoryTab(
             containerColor = Color(0xFF151B21),
             title = { Text("Проверка от " + SimpleDateFormat("dd.MM.yy HH:mm", Locale.getDefault()).format(Date(entry.scannedAt))) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
                     Text(entry.verdict, fontWeight = FontWeight.Bold)
                     if (entry.profileSummary.isNotBlank()) {
                         Text("Профиль на момент проверки", fontWeight = FontWeight.SemiBold)
@@ -1041,7 +1047,9 @@ private fun HistoryTab(
 
 @Composable
 private fun FiltersTab(profile: ControlProfile, onChange: (ControlProfile) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
+    ) {
         Text("Мои фильтры", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("Выберите, на что обращать внимание при сканировании.", color = Color(0xFFA8B2BC))
         Spacer(Modifier.height(16.dp))
