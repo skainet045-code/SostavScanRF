@@ -254,4 +254,28 @@ class IngredientMatcherTest {
         assertEquals(MatchConfidence.FUZZY, fuzzyMatcher.findMatches("нитрит натриа").single().confidence)
     }
 
+
+    @Test fun catalogEntriesHaveExplicitEvidenceStateAndVerifiedEntriesHaveCitations() {
+        val source = org.json.JSONArray(java.io.File("src/main/assets/additives_db.json").readText(Charsets.UTF_8))
+        val allowedLevels = setOf("NOT_REVIEWED", "VERIFIED_PRIMARY", "VERIFIED_SECONDARY")
+        for (index in 0 until source.length()) {
+            val item = source.getJSONObject(index)
+            assertTrue("record $index missing evidenceLevel", item.has("evidenceLevel"))
+            val level = item.optString("evidenceLevel")
+            assertTrue("record $index has unknown evidence level: $level", level in allowedLevels)
+            if (level == "NOT_REVIEWED") {
+                assertTrue("unreviewed record $index must not claim a source", item.isNull("evidenceSource"))
+                assertTrue("unreviewed record $index must not claim a URL", item.isNull("evidenceUrl"))
+                assertTrue("unreviewed record $index must not claim a review date", item.isNull("reviewedAt"))
+            } else {
+                assertTrue("verified record $index needs a source title", item.optString("evidenceSource").isNotBlank())
+                assertTrue("verified record $index needs HTTPS URL", item.optString("evidenceUrl").startsWith("https://"))
+                val date = item.optString("reviewedAt")
+                assertTrue("verified record $index needs ISO date", runCatching {
+                    java.time.LocalDate.parse(date)
+                }.isSuccess)
+            }
+        }
+    }
+
 }
