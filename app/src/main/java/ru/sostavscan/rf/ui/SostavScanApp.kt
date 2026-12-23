@@ -881,7 +881,10 @@ private fun DirectoryTab(additives: List<Additive>, matcher: IngredientMatcher, 
             }
         }
         Text("${filtered.size} записей", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(vertical = 8.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             items(filtered, key = { it.id }) { additive -> AdditiveRow(additive, onClick = { onSelect(additive) }) }
         }
     }
@@ -954,7 +957,10 @@ private fun HistoryTab(
         } else if (filtered.isEmpty()) {
             EmptyState("Ничего не найдено", "Измените запрос или выберите другой фильтр.")
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
                 items(filtered, key = { it.id }) { entry ->
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable { selectedEntry = entry },
