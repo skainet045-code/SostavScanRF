@@ -29,12 +29,12 @@ object Gtin {
 
     fun normalize(value: String): String? {
         val digits = value.filterNot { it.isWhitespace() }
-        if (digits.length !in supportedLengths || digits.any { !it.isDigit() }) return null
+        if (digits.length !in supportedLengths || digits.any { it !in '0'..'9' }) return null
         return digits.takeIf(::hasValidCheckDigit)
     }
 
     fun hasValidCheckDigit(value: String): Boolean {
-        if (value.length !in supportedLengths || value.any { !it.isDigit() }) return false
+        if (value.length !in supportedLengths || value.any { it !in '0'..'9' }) return false
         val payload = value.dropLast(1)
         val expected = payload.reversed().mapIndexed { index, char ->
             char.digitToInt() * if (index % 2 == 0) 3 else 1
