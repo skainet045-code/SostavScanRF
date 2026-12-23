@@ -20,6 +20,7 @@ data class ProductRecord(
     val saltGrams: Double? = null,
     val sourceName: String? = null,
     val sourceUrl: String? = null,
+    val sourceLicense: String? = null,
     val reviewedAt: String? = null
 )
 
@@ -28,18 +29,20 @@ data class ProductRecord(
 data class ProductEvidenceMetadata(
     val sourceName: String,
     val sourceUrl: String,
+    val sourceLicense: String,
     val reviewedAt: String
 ) {
     companion object {
-        fun parse(sourceName: String?, sourceUrl: String?, reviewedAt: String?): ProductEvidenceMetadata? {
+        fun parse(sourceName: String?, sourceUrl: String?, sourceLicense: String?, reviewedAt: String?): ProductEvidenceMetadata? {
             val name = sourceName?.trim()?.takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) } ?: return null
             val urlText = sourceUrl?.trim()?.takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) } ?: return null
+            val license = sourceLicense?.trim()?.takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) } ?: return null
             val dateText = reviewedAt?.trim()?.takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) } ?: return null
             val uri = runCatching { java.net.URI(urlText) }.getOrNull() ?: return null
             if (!uri.scheme.equals("https", ignoreCase = true) || uri.host.isNullOrBlank() || uri.userInfo != null) return null
             val date = runCatching { java.time.LocalDate.parse(dateText) }.getOrNull() ?: return null
             if (date.toString() != dateText) return null
-            return ProductEvidenceMetadata(name, uri.toASCIIString(), dateText)
+            return ProductEvidenceMetadata(name, uri.toASCIIString(), license, dateText)
         }
     }
 }
