@@ -135,6 +135,73 @@ missing_child_codes = required_child_warning_codes - catalog_child_warning_codes
 if missing_child_codes:
     errors.append(f"catalog missing child-label warning flags for: {sorted(missing_child_codes)}")
 
+
+# Product catalogue is intentionally allowed to be empty until sourced records are reviewed.
+product_catalog = Path("app/src/main/assets/products_db.json")
+try:
+    products = json.loads(product_catalog.read_text(encoding="utf-8"))
+    if not isinstance(products, list):
+        errors.append("products_db.json: expected a JSON array")
+    else:
+        seen_gtins = set()
+        numeric_fields = (
+            "energyKcal", "fatGrams", "saturatedFatGrams", "carbohydrateGrams",
+            "sugarsGrams", "fiberGrams", "proteinGrams", "saltGrams"
+        )
+        for index, product in enumerate(products):
+            where = f"products_db.json[{index}]"
+            if not isinstance(product, dict):
+                errors.append(f"{where}: expected object")
+                continue
+            gtin = product.get("gtin")
+            if not isinstance(gtin, str) or not gtin.isascii() or not gtin.isdigit() or len(gtin) not in {8, 12, 13, 14}:
+                errors.append(f"{where}.gtin: expected an 8/12/13/14 digit ASCII GTIN")
+            else:
+                payload = gtin[:-1]
+                checksum = sum(
+                    int(digit) * (3 if offset % 2 == 0 else 1)
+                    for offset, digit in enumerate(reversed(payload))
+                )
+                expected = (10 - checksum % 10) % 10
+                if int(gtin[-1]) != expected:
+                    errors.append(f"{where}.gtin: invalid GS1 check digit")
+                if gtin in seen_gtins:
+                    errors.append(f"{where}.gtin: duplicate {gtin}")
+                seen_gtins.add(gtin)
+            if not isinstance(product.get("name"), str) or not product["name"].strip():
+                errors.append(f"{where}.name: must be a non-empty string")
+            if product.get("servingBasis", "100 g") not in {"100 g", "100 ml"}:
+                errors.append(f"{where}.servingBasis: expected '100 g' or '100 ml'")
+            for field in numeric_fields:
+                value = product.get(field)
+                if value is not None and (
+                    isinstance(value, bool) or not isinstance(value, (int, float))
+                    or value < 0 or value == float("inf") or value != value
+                ):
+                    errors.append(f"{where}.{field}: must be null or a finite non-negative number")
+            provenance = (product.get("sourceName"), product.get("sourceUrl"), product.get("reviewedAt"))
+            if any(value is not None for value in provenance):
+                source, source_url, reviewed = provenance
+                if not isinstance(source, str) or not source.strip():
+                    errors.append(f"{where}.sourceName: source metadata must be complete")
+                try:
+                    parsed = urlparse(source_url) if isinstance(source_url, str) else None
+                    valid_url = parsed is not None and parsed.scheme.lower() == "https" and bool(parsed.hostname)
+                    if valid_url:
+                        _ = parsed.port
+                except ValueError:
+                    valid_url = False
+                if not valid_url:
+                    errors.append(f"{where}.sourceUrl: source metadata requires a valid HTTPS URL")
+                try:
+                    parsed_reviewed = date.fromisoformat(reviewed) if isinstance(reviewed, str) else None
+                except ValueError:
+                    parsed_reviewed = None
+                if parsed_reviewed is None or parsed_reviewed.isoformat() != reviewed:
+                    errors.append(f"{where}.reviewedAt: source metadata requires YYYY-MM-DD")
+except Exception as exc:
+    errors.append(f"cannot parse {product_catalog}: {exc}")
+
 if errors:
     print(f"Catalog validation failed: {len(errors)} issue(s)")
     for error in errors:
