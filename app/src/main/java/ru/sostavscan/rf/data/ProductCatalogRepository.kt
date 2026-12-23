@@ -16,6 +16,11 @@ class ProductCatalogRepository(context: Context) {
                     val gtin = Gtin.normalize(item.optString("gtin")) ?: continue
                     val name = item.optString("name").trim()
                     if (name.isBlank() || containsKey(gtin)) continue
+                    val evidence = ProductEvidenceMetadata.parse(
+                        item.optString("sourceName").nullableText(),
+                        item.optString("sourceUrl").nullableText(),
+                        item.optString("reviewedAt").nullableText()
+                    )
                     put(gtin, ProductRecord(
                         gtin = gtin,
                         name = name,
@@ -30,9 +35,9 @@ class ProductCatalogRepository(context: Context) {
                         fiberGrams = item.optNullableDouble("fiberGrams"),
                         proteinGrams = item.optNullableDouble("proteinGrams"),
                         saltGrams = item.optNullableDouble("saltGrams"),
-                        sourceName = item.optString("sourceName").nullableText(),
-                        sourceUrl = item.optString("sourceUrl").nullableText(),
-                        reviewedAt = item.optString("reviewedAt").nullableText()
+                        sourceName = evidence?.sourceName,
+                        sourceUrl = evidence?.sourceUrl,
+                        reviewedAt = evidence?.reviewedAt
                     ))
                 }
             }
