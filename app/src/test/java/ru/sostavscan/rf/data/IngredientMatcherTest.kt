@@ -303,6 +303,8 @@ class IngredientMatcherTest {
         assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", null, "https://example.org", "2026-12-23"))
         assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", "Источник", "http://example.org", "2026-12-23"))
         assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", "Источник", "https://", "2026-12-23"))
+        assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", "null", "https://example.org", "2026-12-23"))
+        assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", "Источник", "https://:", "2026-12-23"))
         assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", "Источник", "https://example.org", "2026-02-30"))
         assertEquals(EvidenceLevel.NOT_REVIEWED, EvidenceLevel.fromMetadata("VERIFIED_PRIMARY", "Источник", "https://example.org", "23.12.2026"))
     }
