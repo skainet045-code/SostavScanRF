@@ -35,6 +35,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
@@ -168,8 +169,16 @@ fun CameraScanner(
             // Permission affordance is rendered by the parent.
         }
 
-        if (isFrozen) {
-            Canvas(Modifier.fillMaxSize()) { /* Frozen state intentionally keeps the overlay stable. */ }
+        if (!isFrozen && hasPermission) {
+            Canvas(Modifier.fillMaxSize()) {
+                val left = size.width * 0.10f
+                val top = size.height * 0.27f
+                val width = size.width * 0.80f
+                val height = size.height * 0.46f
+                drawRect(Color.White.copy(alpha = 0.8f), Offset(left, top), Size(width, height), style = Stroke(width = 2.dp.toPx()))
+                drawRect(Color.Black.copy(alpha = 0.14f), Offset(0f, 0f), Size(size.width, top))
+                drawRect(Color.Black.copy(alpha = 0.14f), Offset(0f, top + height), Size(size.width, size.height - top - height))
+            }
         }
     }
 }
@@ -223,7 +232,7 @@ private fun processFrame(
     val height = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.height else proxy.width
     val task = runCatching { recognizer.process(input) }.getOrElse {
         if (russianText.isNotBlank()) {
-            val fallback = matcher.findMatches(russianText, profile).map { FoundIngredient(it, null) }
+            val fallback = buildRussianFound(russianResult, width, height, matcher, profile)
             runCatching { onScan(russianText, fallback) }
         }
         proxy.close()
@@ -234,10 +243,9 @@ private fun processFrame(
         val mlKitFound = buildFound(result.textBlocks.flatMap { it.lines }, width, height, matcher, profile)
         // Run a second pass over the complete OCR text: ingredient names can
         // wrap across physical label lines and must not disappear at line boundaries.
-        val wholeTextFound = matcher.findMatches(rawText, profile)
-            .map { FoundIngredient(it, null) }
-        // Keep the first (usually geometry-backed ML Kit) match for each additive.
-        runCatching { onScan(rawText, (mlKitFound + wholeTextFound).distinctBy { it.match.additive.id }) }
+        val russianFound = buildRussianFound(russianResult, width, height, matcher, profile)
+        val wholeTextFound = matcher.findMatches(rawText, profile).map { FoundIngredient(it, null) }
+        runCatching { onScan(rawText, (mlKitFound + russianFound + wholeTextFound).distinctBy { it.match.additive.id }) }
     }.addOnFailureListener {
         // Preserve the local Cyrillic result even if the ML Kit task fails.
         if (russianText.isNotBlank()) {
@@ -291,6 +299,23 @@ private fun imageProxyToBitmap(proxy: ImageProxy): Bitmap? {
     }
 }
 
+private fun buildRussianFound(
+    result: ru.sostavscan.rf.ocr.RussianOcrResult,
+    width: Int,
+    height: Int,
+    matcher: IngredientMatcher,
+    profile: ControlProfile
+): List<FoundIngredient> {
+    if (width <= 0 || height <= 0 || result.words.isEmpty()) return emptyList()
+    val matches = matcher.findMatches(result.text, profile)
+    if (matches.isEmpty()) return emptyList()
+    val left = result.words.minOf { it.bounds.left }.toFloat() / width
+    val top = result.words.minOf { it.bounds.top }.toFloat() / height
+    val right = result.words.maxOf { it.bounds.right }.toFloat() / width
+    val bottom = result.words.maxOf { it.bounds.bottom }.toFloat() / height
+    val box = NormalizedBox(left.coerceIn(0f, 1f), top.coerceIn(0f, 1f), right.coerceIn(0f, 1f), bottom.coerceIn(0f, 1f))
+    return matches.map { FoundIngredient(it, box) }
+}
 internal fun buildFound(
     lines: List<com.google.mlkit.vision.text.Text.Line>,
     width: Int,
