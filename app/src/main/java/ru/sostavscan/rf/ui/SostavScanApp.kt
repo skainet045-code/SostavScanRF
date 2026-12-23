@@ -102,6 +102,19 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
+
+/** Shared ownership for a bitmap used by Compose and asynchronous OCR. */
+private class BitmapLease(val bitmap: Bitmap) {
+    private val references = AtomicInteger(1)
+    fun retain() { check(references.incrementAndGet() > 1) }
+    fun release() {
+        val remaining = references.decrementAndGet()
+        check(remaining >= 0)
+        if (remaining == 0 && !bitmap.isRecycled) bitmap.recycle()
+    }
+}
 
 private enum class MainTab(val label: String) { SCAN("Сканер"), DIRECTORY("Справочник"), HISTORY("История"), FILTERS("Фильтры") }
 
@@ -316,7 +329,9 @@ private fun ScannerTab(
     val context = LocalContext.current
     var camera by remember { mutableStateOf<Camera?>(null) }
     var previewView by remember { mutableStateOf<PreviewView?>(null) }
-    var frozenBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var frozenBitmapLease by remember { mutableStateOf<BitmapLease?>(null) }
+    val currentBitmapLease = remember { AtomicReference<BitmapLease?>(null) }
+    val frozenBitmap = frozenBitmapLease?.bitmap
     var isFrozen by remember { mutableStateOf(false) }
     var torchEnabled by remember { mutableStateOf(false) }
     var zoom by remember { mutableStateOf(1f) }
@@ -344,6 +359,7 @@ private fun ScannerTab(
         onDispose {
             screenDisposed.set(true)
             galleryOcrExecutor.shutdownNow()
+            currentBitmapLease.getAndSet(null)?.release()
             russianOcr.close()
             recognizer.close()
         }
@@ -352,16 +368,25 @@ private fun ScannerTab(
     val galleryPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             runCatching { decodeLabelBitmap(context, uri) }.getOrNull()?.let { bitmap ->
-                frozenBitmap = bitmap
+                val lease = BitmapLease(bitmap)
+                lease.retain()
+                currentBitmapLease.getAndSet(lease)?.release()
+                frozenBitmapLease = lease
                 isFrozen = true
                 scanSaved = false
                 showTextEditor = false
                 val input = InputImage.fromBitmap(bitmap, 0)
                 runCatching {
                     galleryOcrExecutor.execute {
-                        if (screenDisposed.get()) return@execute
+                        if (screenDisposed.get()) {
+                            lease.release()
+                            return@execute
+                        }
                         val russianText = runCatching { russianOcr.recognize(bitmap) }.getOrDefault("")
-                        if (screenDisposed.get()) return@execute
+                        if (screenDisposed.get()) {
+                            lease.release()
+                            return@execute
+                        }
                         val task = runCatching { recognizer.process(input) }.getOrNull()
                         if (task == null) {
                             if (!screenDisposed.get() && russianText.isNotBlank()) {
@@ -372,6 +397,7 @@ private fun ScannerTab(
                                 scanSaved = false
                                 onScan(russianText, fallbackMatches)
                             }
+                            lease.release()
                             return@execute
                         }
                         task.addOnSuccessListener { result ->
@@ -408,9 +434,12 @@ private fun ScannerTab(
                             editingText = russianText
                             scanSaved = false
                             onScan(russianText, fallbackMatches)
+                        }.addOnCompleteListener {
+                            lease.release()
                         }
                     }
                 }.onFailure {
+                    lease.release()
                     if (!screenDisposed.get()) {
                         // The screen may be leaving while the gallery request is being queued.
                         scanSaved = false
@@ -543,10 +572,14 @@ private fun ScannerTab(
             Button(onClick = {
                 if (isFrozen) {
                     isFrozen = false
-                    frozenBitmap = null
+                    frozenBitmapLease = null
+                    currentBitmapLease.getAndSet(null)?.release()
                 } else {
-                    frozenBitmap = previewView?.bitmap
-                    isFrozen = frozenBitmap != null
+                    val bitmap = previewView?.bitmap
+                    val lease = bitmap?.let(::BitmapLease)
+                    currentBitmapLease.getAndSet(lease)?.release()
+                    frozenBitmapLease = lease
+                    isFrozen = lease != null
                 }
             }, modifier = Modifier.weight(1f)) {
                 Icon(if (isFrozen) Icons.Default.PlayCircle else Icons.Default.PauseCircle, null)
