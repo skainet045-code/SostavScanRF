@@ -36,7 +36,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
-@OptIn(ExperimentalGetImage::class)
+@ExperimentalGetImage
 @Composable
 fun BarcodeCameraScanner(
     hasPermission: Boolean,
