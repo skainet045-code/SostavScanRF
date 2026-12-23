@@ -14,14 +14,16 @@ data class Additive(
     val isHalal: Boolean,
     val isVegan: Boolean,
     val hasSugar: Boolean,
-    val isAllergen: Boolean
+    val isAllergen: Boolean,
+    val isHaram: Boolean = false
 )
 
 data class ControlProfile(
     val kidsControl: Boolean = false,
     val halalControl: Boolean = false,
     val noAddedSugar: Boolean = false,
-    val allergenControl: Boolean = false
+    val allergenControl: Boolean = false,
+    val veganControl: Boolean = false
 )
 
 enum class MatchStatus { SAFE, CAUTION, AVOID }

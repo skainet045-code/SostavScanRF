@@ -92,6 +92,8 @@ import ru.sostavscan.rf.data.ControlProfile
 import ru.sostavscan.rf.data.FoundIngredient
 import ru.sostavscan.rf.data.IngredientMatcher
 import ru.sostavscan.rf.ocr.OfflineRussianOcr
+import ru.sostavscan.rf.ocr.extractLatinECodeText
+import ru.sostavscan.rf.ocr.mergeOcrText
 import ru.sostavscan.rf.data.IngredientMatch
 import ru.sostavscan.rf.data.LocalStorage
 import ru.sostavscan.rf.data.MatchStatus
@@ -100,6 +102,19 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
+
+/** Shared ownership for a bitmap used by Compose and asynchronous OCR. */
+private class BitmapLease(val bitmap: Bitmap) {
+    private val references = AtomicInteger(1)
+    fun retain() { check(references.incrementAndGet() > 1) }
+    fun release() {
+        val remaining = references.decrementAndGet()
+        check(remaining >= 0)
+        if (remaining == 0 && !bitmap.isRecycled) bitmap.recycle()
+    }
+}
 
 private enum class MainTab(val label: String) { SCAN("Сканер"), DIRECTORY("Справочник"), HISTORY("История"), FILTERS("Фильтры") }
 
@@ -146,6 +161,7 @@ fun SostavScanApp() {
             if (profile.halalControl) add("Халяль")
             if (profile.noAddedSugar) add("Без добавленного сахара")
             if (profile.allergenControl) add("Аллергены")
+            if (profile.veganControl) add("Веган")
         }.takeIf { it.isNotEmpty() }?.joinToString(" · ") ?: "Фильтры не включены"
         val details = unique.map { item ->
             val match = item.match
@@ -290,7 +306,7 @@ private fun AppHeader() {
         Spacer(Modifier.width(10.dp))
         Column {
             Text("СоставСкан", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("Е-шки и аллергены · офлайн", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8F9AA4))
+            Text("Состав и добавки · офлайн", style = MaterialTheme.typography.labelSmall, color = Color(0xFF8F9AA4))
         }
         Spacer(Modifier.weight(1f))
         Surface(color = Color(0xFF14251D), shape = CircleShape) {
@@ -313,7 +329,9 @@ private fun ScannerTab(
     val context = LocalContext.current
     var camera by remember { mutableStateOf<Camera?>(null) }
     var previewView by remember { mutableStateOf<PreviewView?>(null) }
-    var frozenBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var frozenBitmapLease by remember { mutableStateOf<BitmapLease?>(null) }
+    val currentBitmapLease = remember { AtomicReference<BitmapLease?>(null) }
+    val frozenBitmap = frozenBitmapLease?.bitmap
     var isFrozen by remember { mutableStateOf(false) }
     var torchEnabled by remember { mutableStateOf(false) }
     var zoom by remember { mutableStateOf(1f) }
@@ -340,7 +358,8 @@ private fun ScannerTab(
         screenDisposed.set(false)
         onDispose {
             screenDisposed.set(true)
-            galleryOcrExecutor.shutdownNow()
+            galleryOcrExecutor.shutdown()
+            currentBitmapLease.getAndSet(null)?.release()
             russianOcr.close()
             recognizer.close()
         }
@@ -349,16 +368,25 @@ private fun ScannerTab(
     val galleryPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             runCatching { decodeLabelBitmap(context, uri) }.getOrNull()?.let { bitmap ->
-                frozenBitmap = bitmap
+                val lease = BitmapLease(bitmap)
+                lease.retain()
+                currentBitmapLease.getAndSet(lease)?.release()
+                frozenBitmapLease = lease
                 isFrozen = true
                 scanSaved = false
                 showTextEditor = false
                 val input = InputImage.fromBitmap(bitmap, 0)
                 runCatching {
                     galleryOcrExecutor.execute {
-                        if (screenDisposed.get()) return@execute
+                        if (screenDisposed.get()) {
+                            lease.release()
+                            return@execute
+                        }
                         val russianText = runCatching { russianOcr.recognize(bitmap) }.getOrDefault("")
-                        if (screenDisposed.get()) return@execute
+                        if (screenDisposed.get()) {
+                            lease.release()
+                            return@execute
+                        }
                         val task = runCatching { recognizer.process(input) }.getOrNull()
                         if (task == null) {
                             if (!screenDisposed.get() && russianText.isNotBlank()) {
@@ -369,15 +397,16 @@ private fun ScannerTab(
                                 scanSaved = false
                                 onScan(russianText, fallbackMatches)
                             }
+                            lease.release()
                             return@execute
                         }
                         task.addOnSuccessListener { result ->
                             if (screenDisposed.get()) return@addOnSuccessListener
-                            val fullText = listOf(result.text, russianText).filter(String::isNotBlank).distinct().joinToString("\n")
+                            val fullText = mergeOcrText(russianText, result.text)
                             val galleryMatcher = IngredientMatcher(additives)
                             val foundItems = result.textBlocks.flatMap { it.lines }.flatMap { line ->
                                 val rect = line.boundingBox
-                                val matches = galleryMatcher.findMatches(line.text, profile)
+                                val matches = galleryMatcher.findMatches(extractLatinECodeText(line.text), profile)
                                 matches.map { match ->
                                     val box = rect?.let {
                                         ru.sostavscan.rf.data.NormalizedBox(
@@ -405,9 +434,12 @@ private fun ScannerTab(
                             editingText = russianText
                             scanSaved = false
                             onScan(russianText, fallbackMatches)
+                        }.addOnCompleteListener {
+                            lease.release()
                         }
                     }
                 }.onFailure {
+                    lease.release()
                     if (!screenDisposed.get()) {
                         // The screen may be leaving while the gallery request is being queued.
                         scanSaved = false
@@ -540,10 +572,14 @@ private fun ScannerTab(
             Button(onClick = {
                 if (isFrozen) {
                     isFrozen = false
-                    frozenBitmap = null
+                    frozenBitmapLease = null
+                    currentBitmapLease.getAndSet(null)?.release()
                 } else {
-                    frozenBitmap = previewView?.bitmap
-                    isFrozen = frozenBitmap != null
+                    val bitmap = previewView?.bitmap
+                    val lease = bitmap?.let(::BitmapLease)
+                    currentBitmapLease.getAndSet(lease)?.release()
+                    frozenBitmapLease = lease
+                    isFrozen = lease != null
                 }
             }, modifier = Modifier.weight(1f)) {
                 Icon(if (isFrozen) Icons.Default.PlayCircle else Icons.Default.PauseCircle, null)
@@ -820,6 +856,7 @@ private fun FiltersTab(profile: ControlProfile, onChange: (ControlProfile) -> Un
         FilterSwitch("Контроль Халяль", "Помечает компоненты с неподтверждённым статусом; это предупреждение, а не утверждение, что добавка запрещена.", profile.halalControl) { onChange(profile.copy(halalControl = it)) }
         FilterSwitch("Без добавленного сахара", "Ищет сахар, сиропы, мёд, фруктозу, декстрозу и мальтодекстрин в списке ингредиентов.", profile.noAddedSugar) { onChange(profile.copy(noAddedSugar = it)) }
         FilterSwitch("Аллергены", "Молоко, глютен, соя, орехи и другие основные аллергены.", profile.allergenControl) { onChange(profile.copy(allergenControl = it)) }
+        FilterSwitch("Веган", "Помечает компоненты животного или неопределённого происхождения. Предупреждение требует проверки состава и сведений производителя.", profile.veganControl) { onChange(profile.copy(veganControl = it)) }
         Spacer(Modifier.height(12.dp))
         Surface(color = Color(0xFF14251D), shape = RoundedCornerShape(14.dp)) {
             Text("Важно: статусы справочные и не заменяют этикетку, медицинские рекомендации или сертификат Halal/Vegan. Состав и происхождение некоторых добавок зависят от производителя.", modifier = Modifier.padding(14.dp), color = Color(0xFFB9DCC9), style = MaterialTheme.typography.bodySmall)
@@ -898,7 +935,7 @@ private fun AdditiveDetails(additive: Additive, onDismiss: () -> Unit) {
                 Text(additive.description)
                 Text("Зачем добавляют: ${additive.purpose}", color = Color(0xFFB8C2CB))
                 Text("Детская маркировка: ${if (additive.kidsSafe) "специальная надпись не требуется" else "требуется предупреждение о возможном влиянии на активность и внимание"}")
-                Text("Халяль: ${if (additive.isHalal) "обычно подходит по происхождению" else "источник/статус требует проверки"}")
+                Text("Халяль: ${when { additive.isHaram -> "запрещено: свинина или продукт её переработки"; additive.isHalal -> "обычно подходит по происхождению"; else -> "источник/статус требует проверки" }}")
                 Text("Веган: ${if (additive.isVegan) "обычно подходит" else "может быть животное или неопределённое сырьё"}")
                 if (additive.isAllergen) Text("Аллергенный компонент или потенциальный источник аллергена", color = Color(0xFFFFB300))
                 if (additive.hasSugar) Text("Учитывается фильтром «Без добавленного сахара»", color = Color(0xFFFF5252))

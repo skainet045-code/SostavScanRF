@@ -80,7 +80,9 @@ class IngredientMatcher(private val additives: List<Additive>) {
             "Для этого красителя предусмотрено специальное предупреждение на маркировке о возможном влиянии на активность и внимание детей"
         } else null
         val profileReasons = buildList {
-            if (profile.halalControl && !additive.isHalal) {
+            if (profile.halalControl && additive.isHaram) {
+                add("Запрещённый ингредиент: свинина и продукты её переработки не являются халяль")
+            } else if (profile.halalControl && !additive.isHalal) {
                 add("Халяль-статус не подтверждён справочником; проверьте сертификат и происхождение сырья")
             }
             if (profile.noAddedSugar && additive.hasSugar) {
@@ -88,6 +90,9 @@ class IngredientMatcher(private val additives: List<Additive>) {
             }
             if (profile.allergenControl && additive.isAllergen) {
                 add("Компонент из списка аллергенов")
+            }
+            if (profile.veganControl && !additive.isVegan) {
+                add("Веганский статус не подтверждён: возможно животное или неопределённое происхождение; уточните у производителя")
             }
         }
         val profileReason = profileReasons.joinToString("; ").ifBlank { null }
@@ -100,12 +105,14 @@ class IngredientMatcher(private val additives: List<Additive>) {
             else -> null
         }
         val definiteProfileConflict =
-            (profile.noAddedSugar && additive.hasSugar) ||
+            (profile.halalControl && additive.isHaram) ||
+                (profile.noAddedSugar && additive.hasSugar) ||
                 (profile.allergenControl && additive.isAllergen)
         val status = when {
             definiteProfileConflict || normalizedHazard == "HIGH" -> MatchStatus.AVOID
             normalizedHazard == "MEDIUM" || kidsWarning != null || insufficientData ||
-                (profile.halalControl && !additive.isHalal) -> MatchStatus.CAUTION
+                (profile.halalControl && !additive.isHalal) ||
+                (profile.veganControl && !additive.isVegan) -> MatchStatus.CAUTION
             else -> MatchStatus.SAFE
         }
         return IngredientMatch(additive, status, profileReason ?: riskReason, kidsWarning, profileConflict = profileReason != null)
