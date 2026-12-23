@@ -28,12 +28,16 @@ data class ControlProfile(
 
 enum class MatchStatus { SAFE, CAUTION, AVOID }
 
+/** How the local matcher found an ingredient; this is not OCR engine confidence. */
+enum class MatchConfidence { EXACT_CODE, EXACT_NAME, SYNONYM, FUZZY }
+
 data class IngredientMatch(
     val additive: Additive,
     val status: MatchStatus,
     val reason: String? = null,
     val warning: String? = null,
-    val profileConflict: Boolean = false
+    val profileConflict: Boolean = false,
+    val confidence: MatchConfidence = MatchConfidence.EXACT_NAME
 )
 
 data class NormalizedBox(
