@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -101,6 +102,9 @@ import ru.sostavscan.rf.data.MatchStatus
 import ru.sostavscan.rf.data.MatchConfidence
 import ru.sostavscan.rf.data.EvidenceLevel
 import ru.sostavscan.rf.data.ScanHistoryEntry
+import ru.sostavscan.rf.data.ProductCatalogRepository
+import ru.sostavscan.rf.data.ProductRecord
+import ru.sostavscan.rf.data.Gtin
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -119,13 +123,14 @@ private class BitmapLease(val bitmap: Bitmap) {
     }
 }
 
-private enum class MainTab(val label: String) { SCAN("Сканер"), DIRECTORY("Справочник"), HISTORY("История"), FILTERS("Фильтры") }
+private enum class MainTab(val label: String) { SCAN("Сканер"), PRODUCTS("Штрихкод"), DIRECTORY("Справочник"), HISTORY("История"), FILTERS("Фильтры") }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SostavScanApp() {
     val context = LocalContext.current
     val repository = remember { AdditiveRepository(context) }
+    val productCatalog = remember { ProductCatalogRepository(context) }
     val storage = remember { LocalStorage(context) }
     val matcher = remember(repository.all) { IngredientMatcher(repository.all) }
     var profile by remember { mutableStateOf(storage.loadProfile()) }
@@ -226,6 +231,7 @@ fun SostavScanApp() {
                     val icon = when (tab) {
                         MainTab.SCAN -> Icons.Default.CameraAlt
                         MainTab.DIRECTORY -> Icons.Default.Book
+                        MainTab.PRODUCTS -> Icons.Default.QrCodeScanner
                         MainTab.HISTORY -> Icons.Default.History
                         MainTab.FILTERS -> Icons.Default.Tune
                     }
@@ -254,6 +260,7 @@ fun SostavScanApp() {
                     onPersist = { text, items -> persistScan(text, items) },
                     showResults = { showResults = true }
                 )
+                MainTab.PRODUCTS -> ProductLookupTab(productCatalog)
                 MainTab.DIRECTORY -> DirectoryTab(repository.all, matcher) { selectedAdditive = it }
                 MainTab.HISTORY -> HistoryTab(
                     history = history,
@@ -710,6 +717,96 @@ internal fun exifOrientationMatrixValues(orientation: Int): FloatArray? = when (
     ExifInterface.ORIENTATION_ROTATE_270 ->
         floatArrayOf(0f, 1f, 0f, -1f, 0f, 0f, 0f, 0f, 1f)
     else -> null
+}
+
+@Composable
+private fun ProductLookupTab(catalog: ProductCatalogRepository) {
+    var barcode by rememberSaveable { mutableStateOf("") }
+    var searchedCode by rememberSaveable { mutableStateOf("") }
+    val normalized = Gtin.normalize(barcode)
+    val product = remember(searchedCode, catalog) {
+        searchedCode.takeIf { it.isNotBlank() }?.let(catalog::findByBarcode)
+    }
+    val knownCount = remember(catalog) { catalog.all().size }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Text("Поиск товара по штрихкоду", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Поиск выполняется только в локальной базе приложения. Интернет-поиск отключён.", color = Color(0xFFA8B2BC))
+        Spacer(Modifier.height(14.dp))
+        OutlinedTextField(
+            value = barcode,
+            onValueChange = { barcode = it.filter { ch -> ch.isDigit() || ch.isWhitespace() }.take(24) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("EAN / UPC / GTIN") },
+            placeholder = { Text("Например, 4006381333931") },
+            supportingText = { Text("Поддерживаются GTIN-8, GTIN-12, GTIN-13 и GTIN-14") }
+        )
+        Button(
+            onClick = { searchedCode = normalized.orEmpty() },
+            enabled = normalized != null,
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Найти в офлайн-базе") }
+        Spacer(Modifier.height(12.dp))
+        if (searchedCode.isNotBlank()) {
+            if (product == null) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text("Товар не найден в локальной базе", fontWeight = FontWeight.Bold)
+                        Text("Штрихкод $searchedCode распознан и прошёл проверку контрольной цифры, но карточки товара в установленном каталоге нет.", color = Color(0xFFA8B2BC))
+                        Text("Это не означает, что товар неизвестен или плох: база пока содержит только записи, добавленные в приложение.", color = Color(0xFFA8B2BC), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            } else {
+                ProductRecordCard(product)
+            }
+        } else {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("Локальный каталог: $knownCount товаров", fontWeight = FontWeight.Bold)
+                    Text("Сейчас каталог подготовлен, но проверенные товарные карточки ещё не добавлены. Мы не подставляем вымышленные составы и пищевую ценность.", color = Color(0xFFA8B2BC))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProductRecordCard(product: ProductRecord) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp)) {
+            Text(product.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            product.brand?.let { Text(it, color = Color(0xFFA8B2BC)) }
+            Text("GTIN: ${product.gtin}", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall)
+            HorizontalDivider(Modifier.padding(vertical = 10.dp))
+            Text("Пищевая ценность · ${product.servingBasis}", fontWeight = FontWeight.SemiBold)
+            val facts = listOf(
+                "Энергетическая ценность" to product.energyKcal?.let { "${it} ккал" },
+                "Жиры" to product.fatGrams?.let { "${it} г" },
+                "Насыщенные жиры" to product.saturatedFatGrams?.let { "${it} г" },
+                "Углеводы" to product.carbohydrateGrams?.let { "${it} г" },
+                "Сахара" to product.sugarsGrams?.let { "${it} г" },
+                "Клетчатка" to product.fiberGrams?.let { "${it} г" },
+                "Белки" to product.proteinGrams?.let { "${it} г" },
+                "Соль" to product.saltGrams?.let { "${it} г" }
+            )
+            val availableFacts = facts.filter { it.second != null }
+            if (availableFacts.isEmpty()) Text("Данные о пищевой ценности не внесены.", color = Color(0xFFA8B2BC))
+            availableFacts.forEach { (label, value) ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(label, color = Color(0xFFA8B2BC))
+                    Text(value.orEmpty(), fontWeight = FontWeight.Medium)
+                }
+            }
+            product.ingredients?.let {
+                HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                Text("Состав", fontWeight = FontWeight.SemiBold)
+                Text(it)
+            }
+            product.sourceName?.let { Text("Источник: $it", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall) }
+            product.reviewedAt?.let { Text("Проверено: $it", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall) }
+        }
+    }
 }
 
 @Composable
