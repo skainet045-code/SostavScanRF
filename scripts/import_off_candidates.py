@@ -13,7 +13,7 @@ import json
 import math
 import sys
 from pathlib import Path
-from typing import Any, Iterator, TextIO
+from typing import Any, Iterator
 
 OFF_SOURCE = "Open Food Facts (community-contributed product data)"
 OFF_LICENSE = "ODbL-1.0 (database); DbCL-1.0 (individual contents); product images excluded"
@@ -85,7 +85,15 @@ def make_candidate(product: dict[str, Any]) -> dict[str, Any] | None:
         nutriments = {}
     nutrition = {target: finite_nonnegative(nutriments.get(source)) for source, target in NUTRIENTS.items()}
     quantity = clean_text(product.get("quantity"))
-    basis = "100 ml" if quantity and "ml" in quantity.lower() else "100 g"
+    use_ml = bool(quantity and "ml" in quantity.lower()) and any(
+        key.endswith("_100ml") for key in nutriments
+    )
+    nutrient_suffix = "_100ml" if use_ml else "_100g"
+    nutrition = {
+        target: finite_nonnegative(nutriments.get(source.removesuffix("_100g") + nutrient_suffix))
+        for source, target in NUTRIENTS.items()
+    }
+    basis = "100 ml" if use_ml else "100 g"
     return {
         "gtin": gtin,
         "name": name,
