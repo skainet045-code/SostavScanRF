@@ -87,6 +87,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import ru.sostavscan.rf.camera.CameraScanner
+import ru.sostavscan.rf.camera.BarcodeCameraScanner
 import ru.sostavscan.rf.camera.IngredientOverlay
 import ru.sostavscan.rf.data.Additive
 import ru.sostavscan.rf.data.AdditiveRepository
@@ -260,7 +261,7 @@ fun SostavScanApp() {
                     onPersist = { text, items -> persistScan(text, items) },
                     showResults = { showResults = true }
                 )
-                MainTab.PRODUCTS -> ProductLookupTab(productCatalog)
+                MainTab.PRODUCTS -> ProductLookupTab(productCatalog, hasCameraPermission) { permissionLauncher.launch(Manifest.permission.CAMERA) }
                 MainTab.DIRECTORY -> DirectoryTab(repository.all, matcher) { selectedAdditive = it }
                 MainTab.HISTORY -> HistoryTab(
                     history = history,
@@ -720,7 +721,7 @@ internal fun exifOrientationMatrixValues(orientation: Int): FloatArray? = when (
 }
 
 @Composable
-private fun ProductLookupTab(catalog: ProductCatalogRepository) {
+private fun ProductLookupTab(catalog: ProductCatalogRepository, hasCameraPermission: Boolean, onRequestPermission: () -> Unit) {
     var barcode by rememberSaveable { mutableStateOf("") }
     var searchedCode by rememberSaveable { mutableStateOf("") }
     val normalized = Gtin.normalize(barcode)
@@ -733,9 +734,23 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository) {
         Text("Поиск товара по штрихкоду", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("Поиск выполняется только в локальной базе приложения. Интернет-поиск отключён.", color = Color(0xFFA8B2BC))
         Spacer(Modifier.height(14.dp))
+        Text("Сканирование камерой", fontWeight = FontWeight.SemiBold)
+        Box(Modifier.fillMaxWidth().height(230.dp).background(Color(0xFF11161B), RoundedCornerShape(18.dp))) {
+            BarcodeCameraScanner(
+                hasPermission = hasCameraPermission,
+                onRequestPermission = onRequestPermission,
+                onDetected = { code ->
+                    barcode = code
+                    searchedCode = code
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        Text("Наведите камеру на EAN-8, EAN-13, UPC-A или ITF-штрихкод. Модель встроена в приложение и работает офлайн.", color = Color(0xFFA8B2BC), style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(14.dp))
         OutlinedTextField(
             value = barcode,
-            onValueChange = { barcode = it.filter { ch -> ch.isDigit() || ch.isWhitespace() }.take(24) },
+            onValueChange = { barcode = it.filter { ch -> ch in '0'..'9' || ch.isWhitespace() }.take(24) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             label = { Text("EAN / UPC / GTIN") },
