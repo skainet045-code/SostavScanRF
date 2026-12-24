@@ -401,6 +401,7 @@ private fun ScannerTab(
     var isFrozen by remember { mutableStateOf(false) }
     var torchEnabled by remember { mutableStateOf(false) }
     var highContrast by rememberSaveable { mutableStateOf(false) }
+    var ocrConfidence by rememberSaveable { mutableStateOf(0) }
     var zoom by remember { mutableStateOf(1f) }
     var rawTextForHistory by rememberSaveable { mutableStateOf("") }
     var editingText by rememberSaveable { mutableStateOf("") }
@@ -449,7 +450,12 @@ private fun ScannerTab(
                             lease.release()
                             return@execute
                         }
-                        val russianText = runCatching { russianOcr.recognize(bitmap) }.getOrDefault("")
+                        val russianResult = runCatching { russianOcr.recognizeDetailed(bitmap) }
+                            .getOrDefault(ru.sostavscan.rf.ocr.RussianOcrResult("", emptyList()))
+                        val russianText = russianResult.text
+                        ContextCompat.getMainExecutor(context).execute {
+                            if (!screenDisposed.get()) ocrConfidence = russianResult.meanConfidence
+                        }
                         if (screenDisposed.get()) {
                             lease.release()
                             return@execute
@@ -457,7 +463,7 @@ private fun ScannerTab(
                         val task = runCatching { recognizer.process(input) }.getOrNull()
                         if (task == null) {
                             if (!screenDisposed.get() && russianText.isNotBlank()) {
-                                val fallbackMatches = IngredientMatcher(additives).findMatches(russianText, profile)
+                                val fallbackMatches = IngredientMatcher(additives).findMatches(russianResult.reliableText, profile)
                                     .map { FoundIngredient(it, null) }
                                 rawTextForHistory = russianText
                                 editingText = russianText
@@ -486,7 +492,8 @@ private fun ScannerTab(
                                     FoundIngredient(match, box)
                                 }
                             }.distinctBy { it.match.additive.id }
-                            val wholeTextFound = galleryMatcher.findMatches(fullText, profile)
+                            val matchingText = mergeOcrText(russianResult.reliableText, result.text)
+                            val wholeTextFound = galleryMatcher.findMatches(matchingText, profile)
                                 .map { FoundIngredient(it, null) }
                             val allFound = (foundItems + wholeTextFound).distinctBy { it.match.additive.id }
                             rawTextForHistory = fullText
@@ -495,7 +502,7 @@ private fun ScannerTab(
                             onScan(fullText, allFound)
                         }.addOnFailureListener {
                             if (screenDisposed.get() || russianText.isBlank()) return@addOnFailureListener
-                            val fallbackMatches = IngredientMatcher(additives).findMatches(russianText, profile)
+                            val fallbackMatches = IngredientMatcher(additives).findMatches(russianResult.reliableText, profile)
                                 .map { FoundIngredient(it, null) }
                             rawTextForHistory = russianText
                             editingText = russianText
@@ -543,6 +550,7 @@ private fun ScannerTab(
                     },
                     onCameraReady = { camera = it },
                     onPreviewReady = { previewView = it },
+                    onOcrConfidence = { ocrConfidence = it },
                     frozenBitmap = frozenBitmap,
                     isFrozen = isFrozen,
                     highContrast = highContrast,
@@ -584,6 +592,14 @@ private fun ScannerTab(
                             color = Color(0xFF8F9AA4),
                             style = MaterialTheme.typography.bodySmall
                         )
+                        if (ocrConfidence < 55) {
+                            Text(
+                                if (ocrConfidence == 0) "Качество распознавания не подтверждено. Проверьте и исправьте текст вручную."
+                                else "Низкая уверенность OCR ($ocrConfidence%). Сомнительные слова не участвуют в автоматическом поиске.",
+                                color = Color(0xFFFFB300),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),

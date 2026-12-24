@@ -15,12 +15,15 @@ import java.io.File
 /** Word-level geometry returned in the coordinate space of the input bitmap. */
 data class RussianOcrWord(
     val text: String,
-    val bounds: Rect
+    val bounds: Rect,
+    val confidence: Float = 100f
 )
 
 data class RussianOcrResult(
     val text: String,
-    val words: List<RussianOcrWord>
+    val words: List<RussianOcrWord>,
+    val reliableText: String = text,
+    val meanConfidence: Int = 0
 )
 
 /** On-device Russian/Cyrillic OCR. The traineddata file is bundled into the APK at build time. */
@@ -45,6 +48,7 @@ class OfflineRussianOcr(context: Context) : AutoCloseable {
             prepared = prepareForRecognition(bitmap, highContrast)
             api.setImage(prepared)
             val text = api.getUTF8Text().orEmpty().trim()
+            val meanConfidence = api.meanConfidence()
             val scaleX = prepared.width.toFloat() / bitmap.width.coerceAtLeast(1)
             val scaleY = prepared.height.toFloat() / bitmap.height.coerceAtLeast(1)
             val iterator = api.getResultIterator()
@@ -57,6 +61,7 @@ class OfflineRussianOcr(context: Context) : AutoCloseable {
                             ?.trim()
                             .orEmpty()
                         val box = iterator.getBoundingRect(PageIteratorLevel.RIL_WORD)
+                        val confidence = iterator.confidence(PageIteratorLevel.RIL_WORD)
                         if (word.isNotBlank() && box.width() > 0 && box.height() > 0) {
                             words += RussianOcrWord(
                                 word,
@@ -65,7 +70,8 @@ class OfflineRussianOcr(context: Context) : AutoCloseable {
                                     (box.top / scaleY).toInt().coerceIn(0, bitmap.height),
                                     (box.right / scaleX).toInt().coerceIn(0, bitmap.width),
                                     (box.bottom / scaleY).toInt().coerceIn(0, bitmap.height)
-                                )
+                                ),
+                                confidence
                             )
                         }
                     } while (iterator.next(PageIteratorLevel.RIL_WORD))
@@ -73,7 +79,8 @@ class OfflineRussianOcr(context: Context) : AutoCloseable {
                     iterator.delete()
                 }
             }
-            RussianOcrResult(text, words)
+            val reliableText = reliableOcrText(words.map { it.text to it.confidence })
+            RussianOcrResult(text, words, reliableText, meanConfidence)
         } catch (_: RuntimeException) {
             RussianOcrResult("", emptyList())
         } finally {

@@ -50,6 +50,7 @@ import ru.sostavscan.rf.data.IngredientMatcher
 import ru.sostavscan.rf.data.MatchStatus
 import ru.sostavscan.rf.data.NormalizedBox
 import ru.sostavscan.rf.ocr.OfflineRussianOcr
+import ru.sostavscan.rf.ocr.MIN_OCR_WORD_CONFIDENCE
 import ru.sostavscan.rf.ocr.extractLatinECodeText
 import ru.sostavscan.rf.ocr.mergeOcrText
 import java.util.concurrent.Executors
@@ -65,6 +66,7 @@ fun CameraScanner(
     onScan: (String, List<FoundIngredient>) -> Unit,
     onCameraReady: (Camera?) -> Unit,
     onPreviewReady: (PreviewView?) -> Unit,
+    onOcrConfidence: (Int) -> Unit,
     frozenBitmap: Bitmap?,
     isFrozen: Boolean,
     highContrast: Boolean = false,
@@ -144,7 +146,11 @@ fun CameraScanner(
                                 } else {
                                     lastFrameAt = now
                                     runCatching {
-                                        processFrame(proxy, recognizer, russianOcr, matcher, profile, highContrast, onScan)
+                                        processFrame(proxy, recognizer, russianOcr, matcher, profile, highContrast, onScan) { confidence ->
+                                            ContextCompat.getMainExecutor(context).execute {
+                                                if (!disposed.get()) onOcrConfidence(confidence)
+                                            }
+                                        }
                                     }.onFailure {
                                         // Unexpected native/OCR exceptions must not exhaust CameraX's frame queue.
                                         runCatching { proxy.close() }
@@ -192,7 +198,8 @@ private fun processFrame(
     matcher: IngredientMatcher,
     profile: ControlProfile,
     highContrast: Boolean,
-    onScan: (String, List<FoundIngredient>) -> Unit
+    onScan: (String, List<FoundIngredient>) -> Unit,
+    onOcrConfidence: (Int) -> Unit
 ) {
     val mediaImage = proxy.image
     if (mediaImage == null) {
@@ -222,14 +229,15 @@ private fun processFrame(
                     val recognized = russianOcr.recognizeDetailed(crop, highContrast)
                     val words = recognized.words.map { word ->
                         val bounds = Rect(word.bounds).apply { offset(cropLeft, cropTop) }
-                        ru.sostavscan.rf.ocr.RussianOcrWord(word.text, bounds)
+                        ru.sostavscan.rf.ocr.RussianOcrWord(word.text, bounds, word.confidence)
                     }
-                    ru.sostavscan.rf.ocr.RussianOcrResult(recognized.text, words)
+                    ru.sostavscan.rf.ocr.RussianOcrResult(recognized.text, words, recognized.reliableText, recognized.meanConfidence)
                 } finally { crop.recycle() }
             } finally { bitmap.recycle() }
         }
     }.getOrDefault(ru.sostavscan.rf.ocr.RussianOcrResult("", emptyList()))
     val russianText = russianResult.text
+    onOcrConfidence(russianResult.meanConfidence)
     val width = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.width else proxy.height
     val height = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.height else proxy.width
     val task = runCatching { recognizer.process(input) }.getOrElse {
@@ -242,16 +250,17 @@ private fun processFrame(
     }
     task.addOnSuccessListener { result ->
         val rawText = mergeOcrText(russianText, result.text)
+        val matchingText = mergeOcrText(russianResult.reliableText, result.text)
         val mlKitFound = buildFound(result.textBlocks.flatMap { it.lines }, width, height, matcher, profile)
         // Run a second pass over the complete OCR text: ingredient names can
         // wrap across physical label lines and must not disappear at line boundaries.
         val russianFound = buildRussianFound(russianResult, width, height, matcher, profile)
-        val wholeTextFound = matcher.findMatches(rawText, profile).map { FoundIngredient(it, null) }
+        val wholeTextFound = matcher.findMatches(matchingText, profile).map { FoundIngredient(it, null) }
         runCatching { onScan(rawText, (mlKitFound + russianFound + wholeTextFound).distinctBy { it.match.additive.id }) }
     }.addOnFailureListener {
         // Preserve the local Cyrillic result even if the ML Kit task fails.
         if (russianText.isNotBlank()) {
-            val fallback = matcher.findMatches(russianText, profile).map { FoundIngredient(it, null) }
+            val fallback = matcher.findMatches(russianResult.reliableText, profile).map { FoundIngredient(it, null) }
             runCatching { onScan(russianText, fallback) }
         }
     }.addOnCompleteListener {
@@ -309,19 +318,20 @@ private fun buildRussianFound(
     profile: ControlProfile
 ): List<FoundIngredient> {
     if (width <= 0 || height <= 0 || result.words.isEmpty()) return emptyList()
-    val matches = matcher.findMatches(result.text, profile)
+    val matches = matcher.findMatches(result.reliableText, profile)
     if (matches.isEmpty()) return emptyList()
 
     // Match each ingredient alias against adjacent Tesseract words and draw
     // only the union of the words that formed that match, not the whole label.
-    val normalizedWords = result.words.map { matcher.normalize(it.text) }
+    val reliableWords = result.words.filter { it.confidence >= MIN_OCR_WORD_CONFIDENCE }
+    val normalizedWords = reliableWords.map { matcher.normalize(it.text) }
     fun boxFor(alias: String): NormalizedBox? {
         val tokens = matcher.normalize(alias).split(' ').filter(String::isNotBlank)
         if (tokens.isEmpty() || tokens.size > normalizedWords.size) return null
         val start = (0..normalizedWords.size - tokens.size).firstOrNull { index ->
             tokens.indices.all { offset -> normalizedWords[index + offset] == tokens[offset] }
         } ?: return null
-        val matched = result.words.subList(start, start + tokens.size)
+        val matched = reliableWords.subList(start, start + tokens.size)
         val left = matched.minOf { it.bounds.left }.toFloat() / width
         val top = matched.minOf { it.bounds.top }.toFloat() / height
         val right = matched.maxOf { it.bounds.right }.toFloat() / width
