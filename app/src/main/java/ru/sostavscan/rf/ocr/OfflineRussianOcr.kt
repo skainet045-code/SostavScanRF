@@ -10,6 +10,7 @@ import android.graphics.Rect
 import com.googlecode.tesseract.android.TessBaseAPI
 import com.googlecode.tesseract.android.TessBaseAPI.PageIteratorLevel
 import kotlin.math.max
+import kotlin.math.pow
 import java.io.File
 
 /** Word-level geometry returned in the coordinate space of the input bitmap. */
@@ -138,7 +139,7 @@ class OfflineRussianOcr(context: Context) : AutoCloseable {
         val range = (high - low).coerceAtLeast(1)
         for (i in pixels.indices) {
             val normalized = ((grayValues[i] - low).toFloat() / range).coerceIn(0f, 1f)
-            val corrected = (kotlin.math.pow(normalized, gamma) * 255f)
+            val corrected = (normalized.toDouble().pow(gamma.toDouble()) * 255f)
                 .toInt().coerceIn(0, 255)
             pixels[i] = android.graphics.Color.rgb(corrected, corrected, corrected)
         }
