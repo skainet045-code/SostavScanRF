@@ -113,6 +113,8 @@ import ru.sostavscan.rf.data.Gtin
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
@@ -791,8 +793,15 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: Ba
     val product = remember(searchedCode, catalog) {
         searchedCode.takeIf { it.isNotBlank() }?.let(catalog::findByBarcode)
     }
-    val indexEntry = remember(searchedCode, barcodeIndex) { searchedCode.takeIf { it.isNotBlank() }?.let(barcodeIndex::findByBarcode) }
+    var indexEntry by remember { mutableStateOf<BarcodeIndexEntry?>(null) }
     val knownCount = remember(catalog) { catalog.all().size }
+
+    LaunchedEffect(searchedCode, barcodeIndex) {
+        indexEntry = null
+        if (searchedCode.isNotBlank()) {
+            indexEntry = withContext(Dispatchers.IO) { barcodeIndex.findByBarcode(searchedCode) }
+        }
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Text("Поиск товара по штрихкоду", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
