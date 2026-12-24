@@ -43,39 +43,13 @@ jobs:
         run: python3 -m unittest discover -s scripts -p 'test_build_off_barcode_index.py'
       - name: Test international product details SQLite builder
         run: python3 -m unittest discover -s scripts -p 'test_build_off_product_database.py'
-      - name: Download official Open Food Facts mobile export
-        run: |
-          mkdir -p build
-          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 \
-            https://openfoodfacts-ds.s3.eu-west-3.amazonaws.com/openfoodfacts-mobile-dump-products.tsv.gz \
-            --output "$RUNNER_TEMP/off-mobile-export.tsv.gz"
-          gzip --test "$RUNNER_TEMP/off-mobile-export.tsv.gz"
-          test "$(stat -c%s "$RUNNER_TEMP/off-mobile-export.tsv.gz")" -gt 1000000
-      - name: Build bundled offline Open Food Facts SQLite index
-        run: |
-          mkdir -p app/src/main/assets
-          python3 scripts/build_off_barcode_index.py \
-            --input "$RUNNER_TEMP/off-mobile-export.tsv.gz" \
-            --output build/off_barcode_index.sqlite
-          python3 - <<'PY'
-          import sqlite3
-          db = sqlite3.connect("build/off_barcode_index.sqlite")
-          count = db.execute("SELECT COUNT(*) FROM barcode_index").fetchone()[0]
-          assert count > 1000, f"unexpectedly small OFF index: {count} rows"
-          print(f"Bundling {count:,} unique barcode/name records")
-          db.close()
-          PY
-          gzip -9 -c build/off_barcode_index.sqlite > app/src/main/assets/off_barcode_index.sqlite.gz.bin
-          echo "Uncompressed SQLite: $(du -h build/off_barcode_index.sqlite | cut -f1)"
-          echo "Compressed SQLite asset: $(du -h app/src/main/assets/off_barcode_index.sqlite.gz.bin | cut -f1)"
-          rm -f build/off_barcode_index.sqlite "$RUNNER_TEMP/off-mobile-export.tsv.gz"
       - name: Run required debug build, unit tests and lint
         run: ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
-      - name: Verify APK does not request network access
+      - name: Verify APK declares network access for explicit database downloads
         run: |
           permissions=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions app/build/outputs/apk/debug/app-debug.apk)
           echo "$permissions"
-          if echo "$permissions" | grep -q 'android.permission.INTERNET'; then exit 1; fi
+          echo "$permissions" | grep -q 'android.permission.INTERNET'
       - name: Upload debug APK and lint report
         uses: actions/upload-artifact@v4
         with:
