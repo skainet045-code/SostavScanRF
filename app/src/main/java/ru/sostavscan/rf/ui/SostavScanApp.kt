@@ -794,12 +794,16 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: Ba
         searchedCode.takeIf { it.isNotBlank() }?.let(catalog::findByBarcode)
     }
     var indexEntry by remember { mutableStateOf<BarcodeIndexEntry?>(null) }
+    var indexLookupCompleteFor by remember { mutableStateOf("") }
     val knownCount = remember(catalog) { catalog.all().size }
 
     LaunchedEffect(searchedCode, barcodeIndex) {
         indexEntry = null
+        indexLookupCompleteFor = ""
         if (searchedCode.isNotBlank()) {
-            indexEntry = withContext(Dispatchers.IO) { barcodeIndex.findByBarcode(searchedCode) }
+            val result = withContext(Dispatchers.IO) { barcodeIndex.findByBarcode(searchedCode) }
+            indexEntry = result
+            indexLookupCompleteFor = searchedCode
         }
     }
 
@@ -837,7 +841,9 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: Ba
         ) { Text("Найти в офлайн-базе") }
         Spacer(Modifier.height(12.dp))
         if (searchedCode.isNotBlank()) {
-            if (product == null && indexEntry != null) {
+            if (product == null && indexLookupCompleteFor != searchedCode) {
+                Text("Поиск в дополнительном офлайн-индексе…", color = Color(0xFFA8B2BC))
+            } else if (product == null && indexEntry != null) {
                 BarcodeIndexEntryCard(indexEntry)
             } else if (product == null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
