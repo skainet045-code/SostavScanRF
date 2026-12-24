@@ -46,6 +46,17 @@ class OffCandidateImportTests(unittest.TestCase):
         self.assertEqual(candidate["countries"], ["en:france", "en:belgium"])
         self.assertEqual(candidate["additives"], ["en:e330"])
 
+    def test_normalizes_allergen_and_trace_tag_arrays(self):
+        candidate = MODULE.make_candidate({
+            "code": "4601234567893",
+            "product_name": "Global product",
+            "allergens_tags": ["en:milk", "en:soybeans"],
+            "traces_hierarchy": ["en:peanuts", "en:sesame"],
+            "countries_tags": ["en:world"]
+        })
+        self.assertEqual(candidate["allergens"], "en:milk, en:soybeans")
+        self.assertEqual(candidate["traces"], "en:peanuts, en:sesame")
+
     def test_uses_english_ingredients_as_fallback_and_keeps_missing_fields_empty(self):
         candidate = MODULE.make_candidate({
             "code": "4601234567893",
