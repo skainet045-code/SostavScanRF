@@ -106,6 +106,8 @@ import ru.sostavscan.rf.data.MatchConfidence
 import ru.sostavscan.rf.data.EvidenceLevel
 import ru.sostavscan.rf.data.ScanHistoryEntry
 import ru.sostavscan.rf.data.ProductCatalogRepository
+import ru.sostavscan.rf.data.BarcodeIndexRepository
+import ru.sostavscan.rf.data.BarcodeIndexEntry
 import ru.sostavscan.rf.data.ProductRecord
 import ru.sostavscan.rf.data.Gtin
 import java.text.SimpleDateFormat
@@ -134,6 +136,7 @@ fun SostavScanApp() {
     val context = LocalContext.current
     val repository = remember { AdditiveRepository(context) }
     val productCatalog = remember { ProductCatalogRepository(context) }
+    val barcodeIndex = remember { BarcodeIndexRepository(context) }
     val storage = remember { LocalStorage(context) }
     val matcher = remember(repository.all) { IngredientMatcher(repository.all) }
     var profile by remember { mutableStateOf(storage.loadProfile()) }
@@ -263,7 +266,7 @@ fun SostavScanApp() {
                     onPersist = { text, items -> persistScan(text, items) },
                     showResults = { showResults = true }
                 )
-                MainTab.PRODUCTS -> ProductLookupTab(productCatalog, hasCameraPermission) { permissionLauncher.launch(Manifest.permission.CAMERA) }
+                MainTab.PRODUCTS -> ProductLookupTab(productCatalog, barcodeIndex, hasCameraPermission) { permissionLauncher.launch(Manifest.permission.CAMERA) }
                 MainTab.DIRECTORY -> DirectoryTab(repository.all, matcher) { selectedAdditive = it }
                 MainTab.HISTORY -> HistoryTab(
                     history = history,
@@ -781,13 +784,14 @@ internal fun exifOrientationMatrixValues(orientation: Int): FloatArray? = when (
 }
 
 @Composable
-private fun ProductLookupTab(catalog: ProductCatalogRepository, hasCameraPermission: Boolean, onRequestPermission: () -> Unit) {
+private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: BarcodeIndexRepository, hasCameraPermission: Boolean, onRequestPermission: () -> Unit) {
     var barcode by rememberSaveable { mutableStateOf("") }
     var searchedCode by rememberSaveable { mutableStateOf("") }
     val normalized = Gtin.normalize(barcode)
     val product = remember(searchedCode, catalog) {
         searchedCode.takeIf { it.isNotBlank() }?.let(catalog::findByBarcode)
     }
+    val indexEntry = remember(searchedCode, barcodeIndex) { searchedCode.takeIf { it.isNotBlank() }?.let(barcodeIndex::findByBarcode) }
     val knownCount = remember(catalog) { catalog.all().size }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
@@ -824,7 +828,9 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, hasCameraPermiss
         ) { Text("Найти в офлайн-базе") }
         Spacer(Modifier.height(12.dp))
         if (searchedCode.isNotBlank()) {
-            if (product == null) {
+            if (product == null && indexEntry != null) {
+                BarcodeIndexEntryCard(indexEntry)
+            } else if (product == null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp)) {
                         Text("Товар не найден в локальной базе", fontWeight = FontWeight.Bold)
