@@ -844,7 +844,7 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: Ba
             if (product == null && indexLookupCompleteFor != searchedCode) {
                 Text("Поиск в дополнительном офлайн-индексе…", color = Color(0xFFA8B2BC))
             } else if (product == null && indexEntry != null) {
-                BarcodeIndexEntryCard(indexEntry)
+                indexEntry?.let { entry -> BarcodeIndexEntryCard(entry) }
             } else if (product == null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp)) {
