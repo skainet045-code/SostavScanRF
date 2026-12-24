@@ -52,14 +52,14 @@ class OffCandidateImportTests(unittest.TestCase):
             path = Path(directory) / "mobile.tsv"
             path.write_text(
                 "code\tproduct_name\tbrands\tquantity\n"
-                "03012345678906\tТовар\tБренд\t100 g\n",
+                "04601234567893\tТовар\tБренд\t100 g\n",
                 encoding="utf-8"
             )
             rows = list(MODULE.read_mobile_tsv(path))
-        self.assertEqual(rows[0]["code"], "03012345678906")
+        self.assertEqual(rows[0]["code"], "04601234567893")
         candidate = MODULE.make_candidate(rows[0])
         self.assertIsNotNone(candidate)
-        self.assertEqual(candidate["gtin"], "03012345678906")
+        self.assertEqual(candidate["gtin"], "04601234567893")
 
     def test_reads_gzip_mobile_tsv(self):
         with tempfile.TemporaryDirectory() as directory:
