@@ -77,7 +77,34 @@ def read_jsonl(path: Path) -> Iterator[dict[str, Any]]:
 def make_candidate(product: dict[str, Any]) -> dict[str, Any] | None:
     gtin = clean_text(product.get("code")) or clean_text(product.get("barcode"))
     name = clean_text(product.get("product_name")) or clean_text(product.get("product_name_en"))
-    ingredients = clean_text(product.get("ingredients_text")) or clean_text(product.get("ingredients_text_en"))
+    language = clean_text(product.get("lc"))
+    ingredients = clean_text(product.get("ingredients_text"))
+    ingredients_language = language if ingredients else None
+    if not ingredients and language:
+        ingredients = clean_text(product.get(f"ingredients_text_{language}"))
+        ingredients_language = language if ingredients else None
+    if not ingredients:
+        ingredients = clean_text(product.get("ingredients_text_en"))
+        ingredients_language = "en" if ingredients else None
+    if not ingredients:
+        ingredients = clean_text(product.get("ingredients_text_ru"))
+        ingredients_language = "ru" if ingredients else None
+    allergens = clean_text(product.get("allergens")) or clean_text(product.get("allergens_hierarchy"))
+    traces = clean_text(product.get("traces")) or clean_text(product.get("traces_hierarchy"))
+    countries = product.get("countries_tags")
+    if not isinstance(countries, list):
+        countries = product.get("countries", [])
+    if isinstance(countries, str):
+        countries = [part.strip() for part in countries.split(",") if part.strip()]
+    if not isinstance(countries, list):
+        countries = []
+    countries = [clean_text(item) for item in countries]
+    countries = [item for item in countries if item]
+    additives = product.get("additives_tags")
+    if not isinstance(additives, list):
+        additives = []
+    additives = [clean_text(item) for item in additives]
+    additives = [item for item in additives if item]
     # Compact mobile exports omit ingredients; keep barcode/name candidates without inventing them.
     if not valid_gtin(gtin) or not name:
         return None
@@ -100,6 +127,12 @@ def make_candidate(product: dict[str, Any]) -> dict[str, Any] | None:
         "name": name,
         "brand": clean_text(product.get("brands")),
         "ingredients": ingredients,
+        "ingredientsLanguage": ingredients_language,
+        "allergens": allergens,
+        "traces": traces,
+        "countries": countries,
+        "additives": additives,
+        "productLanguage": language,
         "servingBasis": basis,
         **nutrition,
         "sourceName": OFF_SOURCE,
