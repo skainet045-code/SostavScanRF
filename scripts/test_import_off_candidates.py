@@ -26,6 +26,40 @@ class OffCandidateImportTests(unittest.TestCase):
         self.assertEqual(candidate["reviewedAt"], None)
         self.assertEqual(candidate["candidateStatus"], "CANDIDATE_REQUIRES_PACKAGE_REVIEW")
 
+    def test_imports_global_ingredients_allergens_traces_countries_and_language(self):
+        candidate = MODULE.make_candidate({
+            "code": "4601234567893",
+            "product_name": "International product",
+            "lc": "fr",
+            "ingredients_text_fr": "Eau, sucre",
+            "allergens": "en:milk,en:soybeans",
+            "traces": "en:peanuts",
+            "countries_tags": ["en:france", "en:belgium"],
+            "additives_tags": ["en:e330"],
+            "nutriments": {"energy-kcal_100g": "25"}
+        })
+        self.assertEqual(candidate["ingredients"], "Eau, sucre")
+        self.assertEqual(candidate["ingredientsLanguage"], "fr")
+        self.assertEqual(candidate["productLanguage"], "fr")
+        self.assertEqual(candidate["allergens"], "en:milk,en:soybeans")
+        self.assertEqual(candidate["traces"], "en:peanuts")
+        self.assertEqual(candidate["countries"], ["en:france", "en:belgium"])
+        self.assertEqual(candidate["additives"], ["en:e330"])
+
+    def test_uses_english_ingredients_as_fallback_and_keeps_missing_fields_empty(self):
+        candidate = MODULE.make_candidate({
+            "code": "4601234567893",
+            "product_name": "International product",
+            "lc": "de",
+            "ingredients_text_en": "Water, sugar"
+        })
+        self.assertEqual(candidate["ingredients"], "Water, sugar")
+        self.assertEqual(candidate["ingredientsLanguage"], "en")
+        self.assertIsNone(candidate["allergens"])
+        self.assertIsNone(candidate["traces"])
+        self.assertEqual(candidate["countries"], [])
+        self.assertEqual(candidate["additives"], [])
+
     def test_rejects_invalid_gtin_or_missing_name(self):
         self.assertIsNone(MODULE.make_candidate({
             "code": "4601234567894", "product_name": "Товар",
