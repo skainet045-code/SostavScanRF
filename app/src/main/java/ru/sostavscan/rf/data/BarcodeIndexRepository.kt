@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import java.io.File
 import java.io.FileOutputStream
+import java.util.zip.GZIPInputStream
 
 /** Optional offline lookup for unreviewed name/brand data from the bundled OFF index. */
 data class BarcodeIndexEntry(
@@ -42,8 +43,10 @@ class BarcodeIndexRepository(context: Context) {
             if (!target.isFile || target.length() == 0L) {
                 val temporary = File(appContext.cacheDir, "off_barcode_index.sqlite.tmp")
                 temporary.delete()
-                appContext.assets.open("off_barcode_index.sqlite").use { input ->
-                    FileOutputStream(temporary).use { output -> input.copyTo(output) }
+                appContext.assets.open("off_barcode_index.sqlite.gz").use { asset ->
+                    GZIPInputStream(asset).use { input ->
+                        FileOutputStream(temporary).use { output -> input.copyTo(output) }
+                    }
                 }
                 if (temporary.length() == 0L || !temporary.renameTo(target)) {
                     temporary.delete()
