@@ -51,8 +51,8 @@ class OffCandidateImportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "mobile.tsv"
             path.write_text(
-                "code\tproduct_name\tbrands\tquantity\\n"
-                "03012345678906\tТовар\tБренд\t100 g\\n",
+                "code\tproduct_name\tbrands\tquantity\n"
+                "03012345678906\tТовар\tБренд\t100 g\n",
                 encoding="utf-8"
             )
             rows = list(MODULE.read_mobile_tsv(path))
