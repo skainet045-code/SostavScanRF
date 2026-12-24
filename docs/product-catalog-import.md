@@ -16,9 +16,7 @@ OFF предупреждает, что сведения добавляются �
 
 Для массового офлайн-поиска по штрихкоду предпочтителен официальный компактный mobile export Open Food Facts: gzip TSV с кодом, названием, брендом и количеством. Он позволяет наполнить индекс «штрихкод → название» даже для товаров, у которых нет состава в выгрузке. Состав и пищевая ценность в таких карточках останутся пустыми, а не будут придуманы.
 
-Официальный mobile export опубликован по адресу https://openfoodfacts-ds.s3.eu-west-3.amazonaws.com/openfoodfacts-mobile-dump-products.tsv.gz. Это большая выгрузка; проверьте свободное место перед скачиванием. Скачать её можно так (сетевой доступ нужен только на машине подготовки данных, не в Android-приложении):\n\n```bash\nmkdir -p build\ncurl --fail --location --retry 3 \\\n  https://openfoodfacts-ds.s3.eu-west-3.amazonaws.com/openfoodfacts-mobile-dump-products.tsv.gz \\\n  --output build/off-mobile-export.tsv.gz\n```\n\nЗатем запустите:
-
-```bash
+curl --fail --location --retry 3 --output build/off-mobile-export.tsv.gz https://openfoodfacts-ds.s3.eu-west-3.amazonaws.com/openfoodfacts-mobile-dump-products.tsv.gz
 # Компактный мобильный экспорт (TSV.GZ): быстрый большой индекс штрихкодов
 python3 scripts/import_off_candidates.py \
   --input build/off-mobile-export.tsv.gz \
