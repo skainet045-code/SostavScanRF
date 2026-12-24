@@ -44,18 +44,19 @@ jobs:
       - name: Test international product details SQLite builder
         run: python3 -m unittest discover -s scripts -p 'test_build_off_product_database.py'
       - name: Run required debug build, unit tests and lint
-        run: ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+        run: ./gradlew :app:assembleDebug :app:bundleRelease :app:testDebugUnitTest :app:lintDebug
       - name: Verify APK declares network access for explicit database downloads
         run: |
           permissions=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions app/build/outputs/apk/debug/app-debug.apk)
           echo "$permissions"
           echo "$permissions" | grep -q 'android.permission.INTERNET'
-      - name: Upload debug APK and lint report
+      - name: Upload debug APK, Android App Bundle and lint report
         uses: actions/upload-artifact@v4
         with:
           name: sostavscan-debug-validation
           path: |
             app/build/outputs/apk/debug/*.apk
+            app/build/outputs/bundle/release/*.aab
             app/build/reports/lint-results-debug.html
           if-no-files-found: error
           retention-days: 14
