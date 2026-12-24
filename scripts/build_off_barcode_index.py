@@ -65,11 +65,11 @@ def extract_product_name(value: object) -> str | None:
 
     # The current compact TSV may serialize localized entries in a
     # language-tagged, brace-delimited representation rather than JSON.
-    entries = re.findall(r"\\{([^{}]*)\\}", value)
+    entries = re.findall(r"\{([^{}]*)\}", value)
     parsed: list[tuple[str, str]] = []
     for entry in entries:
-        lang_match = re.search(r"""['"]?lang['"]?\\s*:\\s*['"]?([^,'"}\\s]+)""", entry)
-        text_match = re.search(r"""['"]?text['"]?\\s*:\\s*(.*)$""", entry)
+        lang_match = re.search(r"""['"]?lang['"]?\s*:\s*['"]?([^,'"}\\s]+)""", entry)
+        text_match = re.search(r"""['"]?text['"]?\s*:\s*(.*)$""", entry)
         if not text_match:
             continue
         text = text_match.group(1).strip().rstrip(",")
