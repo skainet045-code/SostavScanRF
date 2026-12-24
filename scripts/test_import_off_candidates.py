@@ -1,5 +1,6 @@
 import importlib.util
 import unittest
+import gzip
 import tempfile
 from pathlib import Path
 
@@ -50,8 +51,8 @@ class OffCandidateImportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "mobile.tsv"
             path.write_text(
-                "code\\tproduct_name\\tbrands\\tquantity\\n"
-                "03012345678906\\tТовар\\tБренд\\t100 g\\n",
+                "code\tproduct_name\tbrands\tquantity\\n"
+                "03012345678906\tТовар\tБренд\t100 g\\n",
                 encoding="utf-8"
             )
             rows = list(MODULE.read_mobile_tsv(path))
@@ -59,6 +60,16 @@ class OffCandidateImportTests(unittest.TestCase):
         candidate = MODULE.make_candidate(rows[0])
         self.assertIsNotNone(candidate)
         self.assertEqual(candidate["gtin"], "03012345678906")
+
+    def test_reads_gzip_mobile_tsv(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "mobile.tsv.gz"
+            with gzip.open(path, "wt", encoding="utf-8", newline="") as stream:
+                stream.write("code\tproduct_name\tbrands\n")
+                stream.write("4601234567893\tГазированный товар\tБренд\n")
+            rows = list(MODULE.read_mobile_tsv(path))
+        self.assertEqual(rows[0]["product_name"], "Газированный товар")
+        self.assertEqual(MODULE.make_candidate(rows[0])["brand"], "Бренд")
 
     def test_uses_volume_nutrition_only_when_present(self):
         candidate = MODULE.make_candidate({
