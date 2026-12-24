@@ -43,7 +43,7 @@ class BarcodeIndexRepository(context: Context) {
             if (!target.isFile || target.length() == 0L) {
                 val temporary = File(appContext.cacheDir, "off_barcode_index.sqlite.tmp")
                 temporary.delete()
-                appContext.assets.open("off_barcode_index.sqlite.gz").use { asset ->
+                appContext.assets.open("off_barcode_index.sqlite.gz.bin").use { asset ->
                     GZIPInputStream(asset).use { input ->
                         FileOutputStream(temporary).use { output -> input.copyTo(output) }
                     }
