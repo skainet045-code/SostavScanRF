@@ -9,7 +9,7 @@ SPEC.loader.exec_module(MODULE)
 
 
 class OffCandidateImportTests(unittest.TestCase):
-    def test_accepts_valid_gtin_and_requires_ingredients(self):
+    def test_accepts_valid_gtin_with_optional_ingredients(self):
         product = {
             "code": "4601234567893",
             "product_name": "Тестовый продукт",
@@ -24,14 +24,26 @@ class OffCandidateImportTests(unittest.TestCase):
         self.assertEqual(candidate["reviewedAt"], None)
         self.assertEqual(candidate["candidateStatus"], "CANDIDATE_REQUIRES_PACKAGE_REVIEW")
 
-    def test_rejects_invalid_gtin_or_missing_ingredients(self):
+    def test_rejects_invalid_gtin_or_missing_name(self):
         self.assertIsNone(MODULE.make_candidate({
             "code": "4601234567894", "product_name": "Товар",
             "ingredients_text": "Вода"
         }))
         self.assertIsNone(MODULE.make_candidate({
-            "code": "4601234567893", "product_name": "Товар"
+            "code": "4601234567893"
         }))
+
+    def test_mobile_export_row_can_create_barcode_candidate_without_ingredients(self):
+        candidate = MODULE.make_candidate({
+            "code": "4601234567893", "product_name": "Продукт из мобильного экспорта",
+            "brands": "Пример", "quantity": "500 ml", "nutriscore_grade": "b"
+        })
+        self.assertIsNotNone(candidate)
+        self.assertIsNone(candidate["ingredients"])
+        self.assertEqual(candidate["brand"], "Пример")
+        self.assertEqual(candidate["quantity"], "500 ml")
+        self.assertEqual(candidate["nutriScore"], "b")
+        self.assertIsNone(candidate["reviewedAt"])
 
     def test_uses_volume_nutrition_only_when_present(self):
         candidate = MODULE.make_candidate({
