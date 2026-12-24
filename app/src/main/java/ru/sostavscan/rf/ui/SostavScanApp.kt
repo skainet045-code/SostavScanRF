@@ -73,6 +73,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -106,11 +107,18 @@ import ru.sostavscan.rf.data.MatchConfidence
 import ru.sostavscan.rf.data.EvidenceLevel
 import ru.sostavscan.rf.data.ScanHistoryEntry
 import ru.sostavscan.rf.data.ProductCatalogRepository
+import ru.sostavscan.rf.data.BarcodeIndexRepository
+import ru.sostavscan.rf.data.BarcodeIndexEntry
+import ru.sostavscan.rf.data.OfflineDatabaseDownloadRepository
 import ru.sostavscan.rf.data.ProductRecord
 import ru.sostavscan.rf.data.Gtin
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
@@ -134,6 +142,7 @@ fun SostavScanApp() {
     val context = LocalContext.current
     val repository = remember { AdditiveRepository(context) }
     val productCatalog = remember { ProductCatalogRepository(context) }
+    val barcodeIndex = remember { BarcodeIndexRepository(context) }
     val storage = remember { LocalStorage(context) }
     val matcher = remember(repository.all) { IngredientMatcher(repository.all) }
     var profile by remember { mutableStateOf(storage.loadProfile()) }
@@ -263,7 +272,7 @@ fun SostavScanApp() {
                     onPersist = { text, items -> persistScan(text, items) },
                     showResults = { showResults = true }
                 )
-                MainTab.PRODUCTS -> ProductLookupTab(productCatalog, hasCameraPermission) { permissionLauncher.launch(Manifest.permission.CAMERA) }
+                MainTab.PRODUCTS -> ProductLookupTab(productCatalog, barcodeIndex, hasCameraPermission) { permissionLauncher.launch(Manifest.permission.CAMERA) }
                 MainTab.DIRECTORY -> DirectoryTab(repository.all, matcher) { selectedAdditive = it }
                 MainTab.HISTORY -> HistoryTab(
                     history = history,
@@ -781,18 +790,92 @@ internal fun exifOrientationMatrixValues(orientation: Int): FloatArray? = when (
 }
 
 @Composable
-private fun ProductLookupTab(catalog: ProductCatalogRepository, hasCameraPermission: Boolean, onRequestPermission: () -> Unit) {
+private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: BarcodeIndexRepository, hasCameraPermission: Boolean, onRequestPermission: () -> Unit) {
+    val context = LocalContext.current
     var barcode by rememberSaveable { mutableStateOf("") }
     var searchedCode by rememberSaveable { mutableStateOf("") }
     val normalized = Gtin.normalize(barcode)
     val product = remember(searchedCode, catalog) {
         searchedCode.takeIf { it.isNotBlank() }?.let(catalog::findByBarcode)
     }
+    var indexEntry by remember { mutableStateOf<BarcodeIndexEntry?>(null) }
+    var indexLookupCompleteFor by remember { mutableStateOf("") }
+    val downloader = remember(context) { OfflineDatabaseDownloadRepository(context) }
+    val downloadScope = rememberCoroutineScope()
+    var databaseInstalled by remember { mutableStateOf(downloader.isInstalled()) }
+    var downloadRunning by remember { mutableStateOf(false) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
+    var downloadedRows by remember { mutableStateOf(0L) }
+    var databaseRevision by remember { mutableStateOf(0) }
+    var downloadError by remember { mutableStateOf<String?>(null) }
     val knownCount = remember(catalog) { catalog.all().size }
+
+    LaunchedEffect(searchedCode, barcodeIndex, databaseRevision) {
+        indexEntry = null
+        indexLookupCompleteFor = ""
+        if (searchedCode.isNotBlank()) {
+            val result = withContext(Dispatchers.IO) { barcodeIndex.findByBarcode(searchedCode) }
+            indexEntry = result
+            indexLookupCompleteFor = searchedCode
+        }
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Text("Поиск товара по штрихкоду", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("Поиск выполняется только в локальной базе приложения. Интернет-поиск отключён.", color = Color(0xFFA8B2BC))
+        Text("Скачанный каталог хранится на устройстве. После загрузки поиск работает без интернета.", color = Color(0xFFA8B2BC))
+        Spacer(Modifier.height(10.dp))
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp)) {
+                Text("Дополнительная база штрихкодов", fontWeight = FontWeight.Bold)
+                Text(
+                    if (databaseInstalled) "Каталог установлен на устройстве. Названия и бренды из Open Food Facts не проверены по упаковке."
+                    else "База загружается по запросу и устанавливается автоматически. Состав и пищевая ценность в этом каталоге не гарантируются.",
+                    color = Color(0xFFA8B2BC),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                if (downloadRunning) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("Обработка выгрузки: $downloadedRows строк", color = Color(0xFFA8B2BC))
+                }
+                downloadError?.let {
+                    Text(it, color = Color(0xFFFF8A80), style = MaterialTheme.typography.bodySmall)
+                }
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = {
+                        downloadError = null
+                        downloadedRows = 0L
+                        downloadRunning = true
+                        downloadJob = downloadScope.launch {
+                            runCatching {
+                                downloader.downloadAndInstall { rows -> downloadScope.launch { downloadedRows = rows } }
+                            }.onSuccess {
+                                databaseInstalled = true
+                                databaseRevision++
+                            }.onFailure { error ->
+                                downloadError = error.message ?: "Не удалось загрузить базу. Проверьте подключение и повторите."
+                            }
+                            downloadRunning = false
+                        }
+                    },
+                    enabled = !downloadRunning,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (downloadRunning) "Загрузка и установка…" else if (databaseInstalled) "Обновить базу" else "Скачать базу")
+                }
+                if (downloadRunning) {
+                    TextButton(
+                        onClick = { downloadJob?.cancel() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Отменить загрузку") }
+                }
+                Text(
+                    "Источник: Open Food Facts · ODbL / DbCL. Загрузка требует интернета и свободного места; после установки интернет для поиска не нужен.",
+                    color = Color(0xFF8F9AA4),
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+        }
         Spacer(Modifier.height(14.dp))
         Text("Сканирование камерой", fontWeight = FontWeight.SemiBold)
         Box(Modifier.fillMaxWidth().height(230.dp).background(Color(0xFF11161B), RoundedCornerShape(18.dp))) {
@@ -824,7 +907,11 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, hasCameraPermiss
         ) { Text("Найти в офлайн-базе") }
         Spacer(Modifier.height(12.dp))
         if (searchedCode.isNotBlank()) {
-            if (product == null) {
+            if (product == null && indexLookupCompleteFor != searchedCode) {
+                Text("Поиск в дополнительном офлайн-индексе…", color = Color(0xFFA8B2BC))
+            } else if (product == null && indexEntry != null) {
+                indexEntry?.let { entry -> BarcodeIndexEntryCard(entry) }
+            } else if (product == null) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp)) {
                         Text("Товар не найден в локальной базе", fontWeight = FontWeight.Bold)
@@ -842,6 +929,24 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, hasCameraPermiss
                     Text("Сейчас каталог подготовлен, но проверенные товарные карточки ещё не добавлены. Мы не подставляем вымышленные составы и пищевую ценность.", color = Color(0xFFA8B2BC))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun BarcodeIndexEntryCard(entry: BarcodeIndexEntry) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp)) {
+            Text(entry.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            entry.brand?.let { Text(it, color = Color(0xFFA8B2BC)) }
+            Text("GTIN: ${entry.gtin}", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall)
+            HorizontalDivider(Modifier.padding(vertical = 10.dp))
+            Text("Найдено в дополнительном офлайн-индексе Open Food Facts.", fontWeight = FontWeight.SemiBold)
+            Text(
+                "Это неподтверждённая запись каталога: название и бренд не сверены с упаковкой. Индекс не содержит состава или пищевой ценности. Не используйте его для оценки аллергенов или безопасности товара.",
+                color = Color(0xFFB8A77A),
+                style = MaterialTheme.typography.bodySmall
+            )
         }
     }
 }
