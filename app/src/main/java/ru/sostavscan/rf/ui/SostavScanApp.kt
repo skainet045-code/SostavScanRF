@@ -118,6 +118,7 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
@@ -803,6 +804,7 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: Ba
     val downloadScope = rememberCoroutineScope()
     var databaseInstalled by remember { mutableStateOf(downloader.isInstalled()) }
     var downloadRunning by remember { mutableStateOf(false) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
     var downloadedRows by remember { mutableStateOf(0L) }
     var databaseRevision by remember { mutableStateOf(0) }
     var downloadError by remember { mutableStateOf<String?>(null) }
@@ -844,7 +846,7 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: Ba
                         downloadError = null
                         downloadedRows = 0L
                         downloadRunning = true
-                        downloadScope.launch {
+                        downloadJob = downloadScope.launch {
                             runCatching {
                                 downloader.downloadAndInstall { rows -> downloadScope.launch { downloadedRows = rows } }
                             }.onSuccess {
@@ -860,6 +862,12 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: Ba
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(if (downloadRunning) "Загрузка и установка…" else if (databaseInstalled) "Обновить базу" else "Скачать базу")
+                }
+                if (downloadRunning) {
+                    TextButton(
+                        onClick = { downloadJob?.cancel() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Отменить загрузку") }
                 }
                 Text(
                     "Источник: Open Food Facts · ODbL / DbCL. Загрузка требует интернета и свободного места; после установки интернет для поиска не нужен.",
