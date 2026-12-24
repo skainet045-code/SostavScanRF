@@ -75,7 +75,7 @@ def read_jsonl(path: Path) -> Iterator[dict[str, Any]]:
 
 
 def make_candidate(product: dict[str, Any]) -> dict[str, Any] | None:
-    gtin = clean_text(product.get("code"))
+    gtin = clean_text(product.get("code")) or clean_text(product.get("barcode"))
     name = clean_text(product.get("product_name")) or clean_text(product.get("product_name_en"))
     ingredients = clean_text(product.get("ingredients_text")) or clean_text(product.get("ingredients_text_en"))
     # Compact mobile exports omit ingredients; keep barcode/name candidates without inventing them.
