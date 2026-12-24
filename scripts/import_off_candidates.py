@@ -47,6 +47,21 @@ def clean_text(value: Any) -> str | None:
     return value or None
 
 
+def clean_tag_field(*values: Any) -> str | None:
+    """Normalize OFF string or tag-array fields without fabricating values."""
+    for value in values:
+        if isinstance(value, str):
+            cleaned = clean_text(value)
+            if cleaned:
+                return cleaned
+        elif isinstance(value, list):
+            cleaned_items = [clean_text(item) for item in value]
+            cleaned_items = [item for item in cleaned_items if item]
+            if cleaned_items:
+                return ", ".join(cleaned_items)
+    return None
+
+
 def finite_nonnegative(value: Any) -> float | None:
     if isinstance(value, bool):
         return None
@@ -89,8 +104,8 @@ def make_candidate(product: dict[str, Any]) -> dict[str, Any] | None:
     if not ingredients:
         ingredients = clean_text(product.get("ingredients_text_ru"))
         ingredients_language = "ru" if ingredients else None
-    allergens = clean_text(product.get("allergens")) or clean_text(product.get("allergens_hierarchy"))
-    traces = clean_text(product.get("traces")) or clean_text(product.get("traces_hierarchy"))
+    allergens = clean_tag_field(product.get("allergens"), product.get("allergens_tags"), product.get("allergens_hierarchy"))
+    traces = clean_tag_field(product.get("traces"), product.get("traces_tags"), product.get("traces_hierarchy"))
     countries = product.get("countries_tags")
     if not isinstance(countries, list):
         countries = product.get("countries", [])
