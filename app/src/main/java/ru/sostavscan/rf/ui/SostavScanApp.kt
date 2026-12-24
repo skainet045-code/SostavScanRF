@@ -579,6 +579,12 @@ private fun ScannerTab(
                 }
             }
         }
+        Text(
+            "Для фокусировки коснитесь строки состава. При блике слегка поверните упаковку, чтобы отражение ушло с текста; при слабом свете включите фонарик.",
+            color = Color(0xFF8F9AA4),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(top = 7.dp, bottom = 3.dp)
+        )
         if (rawTextForHistory.isNotBlank()) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)),
