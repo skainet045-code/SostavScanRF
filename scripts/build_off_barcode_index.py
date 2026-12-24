@@ -68,7 +68,7 @@ def extract_product_name(value: object) -> str | None:
     entries = re.findall(r"\{([^{}]*)\}", value)
     parsed: list[tuple[str, str]] = []
     for entry in entries:
-        lang_match = re.search(r"""['"]?lang['"]?\s*:\s*['"]?([^,'"}\\s]+)""", entry)
+        lang_match = re.search(r"""['"]?lang['"]?\s*:\s*['"]?([^,'"}\s]+)""", entry)
         text_match = re.search(r"""['"]?text['"]?\s*:\s*(.*)$""", entry)
         if not text_match:
             continue
