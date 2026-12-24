@@ -119,10 +119,17 @@ class OfflineDatabaseDownloadRepository(context: Context) {
             } finally {
                 checkDb.close()
             }
-            if (installedFile.exists() && !installedFile.delete()) {
-                error("Не удалось заменить предыдущую базу")
+            val backup = File(parent, "off_barcode_index.sqlite.previous")
+            backup.delete()
+            val hadPrevious = installedFile.exists()
+            if (hadPrevious) {
+                check(installedFile.renameTo(backup)) { "Не удалось сохранить предыдущую базу" }
             }
-            check(temporary.renameTo(installedFile)) { "Не удалось установить базу данных" }
+            if (!temporary.renameTo(installedFile)) {
+                if (hadPrevious) backup.renameTo(installedFile)
+                error("Не удалось установить базу данных")
+            }
+            backup.delete()
             onProgress(inserted)
             inserted
         } catch (error: Throwable) {
