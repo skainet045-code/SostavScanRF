@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import json
+import re
 import sqlite3
 from pathlib import Path
 from typing import Iterator
@@ -32,6 +34,61 @@ def read_mobile_tsv(path: Path) -> Iterator[dict[str, str]]:
         yield from reader
 
 
+def extract_product_name(value: object) -> str | None:
+    """Extract one human-readable name from OFF's localized mobile-export field."""
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if not value:
+        return None
+
+    # Some export versions encode localized values as JSON.
+    try:
+        localized = json.loads(value)
+    except json.JSONDecodeError:
+        localized = None
+
+    if isinstance(localized, dict):
+        localized = [localized]
+    if isinstance(localized, list):
+        candidates = [
+            item for item in localized
+            if isinstance(item, dict) and isinstance(item.get("text"), str)
+        ]
+        for preferred in ("main", "en"):
+            for item in candidates:
+                if item.get("lang") == preferred and clean_text(item["text"]):
+                    return clean_text(item["text"])
+        for item in candidates:
+            if clean_text(item["text"]):
+                return clean_text(item["text"])
+
+    # The current compact TSV may serialize localized entries in a
+    # language-tagged, brace-delimited representation rather than JSON.
+    entries = re.findall(r"\\{([^{}]*)\\}", value)
+    parsed: list[tuple[str, str]] = []
+    for entry in entries:
+        lang_match = re.search(r"""['"]?lang['"]?\\s*:\\s*['"]?([^,'"}\\s]+)""", entry)
+        text_match = re.search(r"""['"]?text['"]?\\s*:\\s*(.*)$""", entry)
+        if not text_match:
+            continue
+        text = text_match.group(1).strip().rstrip(",")
+        if len(text) >= 2 and text[0] == text[-1] and text[0] in {"'", '"'}:
+            text = text[1:-1]
+        cleaned = clean_text(text)
+        if cleaned:
+            parsed.append((lang_match.group(1) if lang_match else "", cleaned))
+    for preferred in ("main", "en"):
+        for lang, name in parsed:
+            if lang == preferred:
+                return name
+    if parsed:
+        return parsed[0][1]
+
+    # Plain text remains the normal fallback for older exports.
+    return clean_text(value)
+
+
 def build_index(source: Path, output: Path) -> tuple[int, int]:
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
@@ -52,7 +109,7 @@ def build_index(source: Path, output: Path) -> tuple[int, int]:
         for row in read_mobile_tsv(source):
             rows_read += 1
             gtin = clean_text(row.get("code")) or clean_text(row.get("barcode"))
-            name = clean_text(row.get("product_name")) or clean_text(row.get("product_name_en"))
+            name = extract_product_name(row.get("product_name")) or extract_product_name(row.get("product_name_en"))
             if not valid_gtin(gtin) or not name:
                 continue
             batch.append((gtin, name, clean_text(row.get("brands"))))
