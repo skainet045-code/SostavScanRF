@@ -26,7 +26,7 @@ LICENSE = "ODbL-1.0 database; DbCL-1.0 individual contents"
 def read_mobile_tsv(path: Path) -> Iterator[dict[str, str]]:
     opener = gzip.open if path.suffix.lower() == ".gz" else open
     with opener(path, "rt", encoding="utf-8", newline="") as stream:
-        reader = csv.DictReader(stream, delimiter="\\t")
+        reader = csv.DictReader(stream, delimiter="\t")
         if not reader.fieldnames or not ({"code", "barcode"} & set(reader.fieldnames)):
             raise ValueError("mobile TSV must have a code or barcode column")
         yield from reader
