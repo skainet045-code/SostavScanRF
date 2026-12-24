@@ -34,6 +34,17 @@ class OffBarcodeIndexTests(unittest.TestCase):
                 metadata = dict(db.execute("SELECT key, value FROM dataset_metadata"))
                 self.assertIn("ODbL-1.0", metadata["license"])
 
+    def test_extracts_localized_mobile_export_name(self):
+        value = "[{'lang': main, 'text': Thé vert}, {'lang': fr, 'text': Thé vert}]"
+        self.assertEqual(MODULE.extract_product_name(value), "Thé vert")
+
+    def test_prefers_main_localized_name(self):
+        value = '[{"lang":"en","text":"Green tea"},{"lang":"main","text":"Thé vert"}]'
+        self.assertEqual(MODULE.extract_product_name(value), "Thé vert")
+
+    def test_keeps_plain_product_name(self):
+        self.assertEqual(MODULE.extract_product_name("Plain product"), "Plain product")
+
     def test_rejects_missing_barcode_column(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "bad.tsv"
