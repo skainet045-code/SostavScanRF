@@ -66,6 +66,7 @@ fun CameraScanner(
     onScan: (String, List<FoundIngredient>) -> Unit,
     onCameraReady: (Camera?) -> Unit,
     onPreviewReady: (PreviewView?) -> Unit,
+    onOcrConfidence: (Int) -> Unit,
     frozenBitmap: Bitmap?,
     isFrozen: Boolean,
     highContrast: Boolean = false,
@@ -145,7 +146,11 @@ fun CameraScanner(
                                 } else {
                                     lastFrameAt = now
                                     runCatching {
-                                        processFrame(proxy, recognizer, russianOcr, matcher, profile, highContrast, onScan)
+                                        processFrame(proxy, recognizer, russianOcr, matcher, profile, highContrast, onScan) { confidence ->
+                                            ContextCompat.getMainExecutor(context).execute {
+                                                if (!disposed.get()) onOcrConfidence(confidence)
+                                            }
+                                        }
                                     }.onFailure {
                                         // Unexpected native/OCR exceptions must not exhaust CameraX's frame queue.
                                         runCatching { proxy.close() }
@@ -193,7 +198,8 @@ private fun processFrame(
     matcher: IngredientMatcher,
     profile: ControlProfile,
     highContrast: Boolean,
-    onScan: (String, List<FoundIngredient>) -> Unit
+    onScan: (String, List<FoundIngredient>) -> Unit,
+    onOcrConfidence: (Int) -> Unit
 ) {
     val mediaImage = proxy.image
     if (mediaImage == null) {
@@ -231,6 +237,7 @@ private fun processFrame(
         }
     }.getOrDefault(ru.sostavscan.rf.ocr.RussianOcrResult("", emptyList()))
     val russianText = russianResult.text
+    onOcrConfidence(russianResult.meanConfidence)
     val width = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.width else proxy.height
     val height = if (proxy.imageInfo.rotationDegrees % 180 == 0) proxy.height else proxy.width
     val task = runCatching { recognizer.process(input) }.getOrElse {
