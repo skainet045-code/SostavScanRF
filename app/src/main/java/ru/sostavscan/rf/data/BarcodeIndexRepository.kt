@@ -13,20 +13,13 @@ data class BarcodeIndexEntry(
 )
 
 class BarcodeIndexRepository(context: Context) {
-    private val databaseFile: File? = runCatching {
-        val target = File(context.cacheDir, "off_barcode_index.sqlite")
-        if (!target.exists()) {
-            context.assets.open("off_barcode_index.sqlite").use { input ->
-                FileOutputStream(target).use { output -> input.copyTo(output) }
-            }
-        }
-        target
-    }.getOrNull()
+    private val appContext = context.applicationContext
 
+    /** Call from Dispatchers.IO: copying and opening the optional database may perform disk I/O. */
     fun findByBarcode(value: String): BarcodeIndexEntry? {
         val gtin = Gtin.normalize(value) ?: return null
-        val file = databaseFile ?: return null
         return runCatching {
+            val file = databaseFile() ?: return null
             SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY).use { db ->
                 db.rawQuery(
                     "SELECT gtin, name, brand FROM barcode_index WHERE gtin = ? LIMIT 1",
@@ -41,4 +34,14 @@ class BarcodeIndexRepository(context: Context) {
             }
         }.getOrNull()
     }
+
+    private fun databaseFile(): File? = runCatching {
+        val target = File(appContext.cacheDir, "off_barcode_index.sqlite")
+        if (!target.exists()) {
+            appContext.assets.open("off_barcode_index.sqlite").use { input ->
+                FileOutputStream(target).use { output -> input.copyTo(output) }
+            }
+        }
+        target.takeIf { it.isFile && it.length() > 0L }
+    }.getOrNull()
 }
