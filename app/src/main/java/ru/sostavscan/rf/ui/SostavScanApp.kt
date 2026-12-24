@@ -853,6 +853,24 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: Ba
 }
 
 @Composable
+private fun BarcodeIndexEntryCard(entry: BarcodeIndexEntry) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp)) {
+            Text(entry.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            entry.brand?.let { Text(it, color = Color(0xFFA8B2BC)) }
+            Text("GTIN: ${entry.gtin}", color = Color(0xFF8F9AA4), style = MaterialTheme.typography.labelSmall)
+            HorizontalDivider(Modifier.padding(vertical = 10.dp))
+            Text("Найдено в дополнительном офлайн-индексе Open Food Facts.", fontWeight = FontWeight.SemiBold)
+            Text(
+                "Это неподтверждённая запись каталога: название и бренд не сверены с упаковкой. Индекс не содержит состава или пищевой ценности. Не используйте его для оценки аллергенов или безопасности товара.",
+                color = Color(0xFFB8A77A),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+@Composable
 private fun ProductRecordCard(product: ProductRecord) {
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp)) {
