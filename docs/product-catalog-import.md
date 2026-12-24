@@ -19,8 +19,16 @@ OFF предупреждает, что сведения добавляются �
 Скачайте официальный mobile export или полный JSONL/JSONL.GZ dump отдельно, соблюдая актуальные правила и требования источника. Затем запустите:
 
 ```bash
+# Компактный мобильный экспорт (TSV.GZ): быстрый большой индекс штрихкодов
+python3 scripts/import_off_candidates.py \
+  --input /path/to/off-mobile-export.tsv.gz \
+  --format mobile-tsv \
+  --output build/off_product_candidates.json
+
+# Полный JSONL dump: составы и значения питания, если они присутствуют
 python3 scripts/import_off_candidates.py \
   --input /path/to/off-products.jsonl.gz \
+  --format jsonl \
   --output build/off_product_candidates.json \
   --limit 500
 ```
