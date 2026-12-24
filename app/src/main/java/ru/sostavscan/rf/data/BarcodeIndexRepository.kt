@@ -14,6 +14,7 @@ data class BarcodeIndexEntry(
 
 class BarcodeIndexRepository(context: Context) {
     private val appContext = context.applicationContext
+    private val fileLock = Any()
 
     /** Call from Dispatchers.IO: copying and opening the optional database may perform disk I/O. */
     fun findByBarcode(value: String): BarcodeIndexEntry? {
@@ -35,13 +36,21 @@ class BarcodeIndexRepository(context: Context) {
         }.getOrNull()
     }
 
-    private fun databaseFile(): File? = runCatching {
-        val target = File(appContext.cacheDir, "off_barcode_index.sqlite")
-        if (!target.exists()) {
-            appContext.assets.open("off_barcode_index.sqlite").use { input ->
-                FileOutputStream(target).use { output -> input.copyTo(output) }
+    private fun databaseFile(): File? = synchronized(fileLock) {
+        runCatching {
+            val target = File(appContext.cacheDir, "off_barcode_index.sqlite")
+            if (!target.isFile || target.length() == 0L) {
+                val temporary = File(appContext.cacheDir, "off_barcode_index.sqlite.tmp")
+                temporary.delete()
+                appContext.assets.open("off_barcode_index.sqlite").use { input ->
+                    FileOutputStream(temporary).use { output -> input.copyTo(output) }
+                }
+                if (temporary.length() == 0L || !temporary.renameTo(target)) {
+                    temporary.delete()
+                    return@synchronized null
+                }
             }
-        }
-        target.takeIf { it.isFile && it.length() > 0L }
-    }.getOrNull()
+            target.takeIf { it.isFile && it.length() > 0L }
+        }.getOrNull()
+    }
 }
