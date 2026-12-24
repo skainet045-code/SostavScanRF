@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a review queue from an Open Food Facts JSONL dump.
+"""Build a review queue from Open Food Facts JSONL or compact mobile TSV exports.
 
 This tool NEVER writes app/src/main/assets/products_db.json. Its output is a
 candidate queue; a human must compare each record with the package before
@@ -8,6 +8,7 @@ curating it into the app catalogue.
 from __future__ import annotations
 
 import argparse
+import csv
 import gzip
 import json
 import math
@@ -77,7 +78,8 @@ def make_candidate(product: dict[str, Any]) -> dict[str, Any] | None:
     gtin = clean_text(product.get("code"))
     name = clean_text(product.get("product_name")) or clean_text(product.get("product_name_en"))
     ingredients = clean_text(product.get("ingredients_text")) or clean_text(product.get("ingredients_text_en"))
-    if not valid_gtin(gtin) or not name or not ingredients:
+    # Compact mobile exports omit ingredients; keep barcode/name candidates without inventing them.
+    if not valid_gtin(gtin) or not name:
         return None
 
     nutriments = product.get("nutriments")
@@ -113,13 +115,29 @@ def make_candidate(product: dict[str, Any]) -> dict[str, Any] | None:
             "Set reviewedAt only after a human review; never use import date as review date",
         ],
         "offLastModifiedT": product.get("last_modified_t") if isinstance(product.get("last_modified_t"), int) else None,
+        "quantity": clean_text(product.get("quantity")),
+        "nutriScore": clean_text(product.get("nutriscore_grade")),
+        "novaGroup": clean_text(product.get("nova_group")),
+        "ecoScore": clean_text(product.get("ecoscore_grade")),
     }
+
+
+def read_mobile_tsv(path: Path) -> Iterator[dict[str, Any]]:
+    """Read the compact OFF mobile export (gzip TSV with a header row)."""
+    opener = gzip.open if path.suffix.lower() == ".gz" else open
+    with opener(path, "rt", encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream, delimiter="\t")
+        if not reader.fieldnames or not ({"code", "barcode"} & set(reader.fieldnames)):
+            raise ValueError("mobile TSV must have a code or barcode column")
+        yield from reader
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, type=Path, help="Open Food Facts JSONL or JSONL.GZ dump")
     parser.add_argument("--output", type=Path, default=Path("build/off_product_candidates.json"))
+    parser.add_argument("--format", choices=("auto", "jsonl", "mobile-tsv"), default="auto",
+                        help="Input format; auto detects .tsv/.tsv.gz, otherwise JSONL")
     parser.add_argument("--limit", type=int, default=0, help="Optional maximum number of accepted candidates; 0 means unlimited")
     args = parser.parse_args()
     if not args.input.is_file():
@@ -127,16 +145,23 @@ def main() -> int:
     if args.limit < 0:
         parser.error("--limit cannot be negative")
 
-    candidates: dict[str, dict[str, Any]] = {}
-    seen = 0
-    for product in read_jsonl(args.input):
-        seen += 1
-        candidate = make_candidate(product)
-        if candidate is None:
-            continue
-        candidates.setdefault(candidate["gtin"], candidate)
-        if args.limit and len(candidates) >= args.limit:
-            break
+    input_format = args.format
+    if input_format == "auto":
+        input_format = "mobile-tsv" if ".tsv" in args.input.name.lower() else "jsonl"
+    try:
+        products = read_mobile_tsv(args.input) if input_format == "mobile-tsv" else read_jsonl(args.input)
+        candidates: dict[str, dict[str, Any]] = {}
+        seen = 0
+        for product in products:
+            seen += 1
+            candidate = make_candidate(product)
+            if candidate is None:
+                continue
+            candidates.setdefault(candidate["gtin"], candidate)
+            if args.limit and len(candidates) >= args.limit:
+                break
+    except (OSError, UnicodeError, csv.Error, ValueError) as exc:
+        parser.error(f"cannot read input: {exc}")
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(list(candidates.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
