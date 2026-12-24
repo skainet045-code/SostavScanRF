@@ -8,7 +8,7 @@ import android.graphics.ImageFormat
 import android.graphics.Matrix
 import java.io.ByteArrayOutputStream
 import android.os.SystemClock
-import android.util.Size
+import android.util.Size as CameraSize
 import android.annotation.SuppressLint
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
@@ -19,6 +19,7 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -55,6 +57,7 @@ import ru.sostavscan.rf.ocr.MIN_OCR_WORD_CONFIDENCE
 import ru.sostavscan.rf.ocr.extractLatinECodeText
 import ru.sostavscan.rf.ocr.mergeOcrText
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
@@ -81,6 +84,7 @@ fun CameraScanner(
     val executor = remember { Executors.newSingleThreadExecutor() }
     val paused = remember { AtomicBoolean(isFrozen) }
     var previewView by remember { mutableStateOf<PreviewView?>(null) }
+    var boundCamera by remember { mutableStateOf<Camera?>(null) }
     val cameraProviderRef = remember { AtomicReference<ProcessCameraProvider?>(null) }
     val disposed = remember { AtomicBoolean(false) }
 
@@ -94,6 +98,7 @@ fun CameraScanner(
             runCatching { recognizer.close() }
             runCatching { russianOcr.close() }
             executor.shutdown()
+            boundCamera = null
             onCameraReady(null)
             onPreviewReady(null)
         }
@@ -108,7 +113,19 @@ fun CameraScanner(
             )
         } else if (hasPermission) {
             AndroidView(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().pointerInput(previewView, boundCamera) {
+                    detectTapGestures { tap ->
+                        val view = previewView
+                        val activeCamera = boundCamera
+                        if (view != null && activeCamera != null) {
+                            val point = view.meteringPointFactory.createPoint(tap.x, tap.y)
+                            val action = androidx.camera.core.FocusMeteringAction.Builder(point)
+                                .setAutoCancelDuration(3, TimeUnit.SECONDS)
+                                .build()
+                            activeCamera.cameraControl.startFocusAndMetering(action)
+                        }
+                    }
+                },
                 factory = { ctx ->
                     PreviewView(ctx).also { view ->
                         view.scaleType = PreviewView.ScaleType.FILL_CENTER
@@ -135,7 +152,7 @@ fun CameraScanner(
                         val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
                         @Suppress("DEPRECATION")
                         val analysis = ImageAnalysis.Builder()
-                            .setTargetResolution(Size(1280, 720))
+                            .setTargetResolution(CameraSize(1280, 720))
                             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                             .build()
                         // OCR is expensive: do not run it on every preview frame.
@@ -173,7 +190,10 @@ fun CameraScanner(
                             preview,
                             analysis
                         )
-                        if (!disposed.get()) onCameraReady(camera) else provider.unbindAll()
+                        if (!disposed.get()) {
+                            boundCamera = camera
+                            onCameraReady(camera)
+                        } else provider.unbindAll()
                     }
                 }, ContextCompat.getMainExecutor(context))
             }
