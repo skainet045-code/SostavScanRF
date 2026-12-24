@@ -2,14 +2,11 @@ package ru.sostavscan.rf.ocr
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
-import android.graphics.Paint
 import android.graphics.Rect
 import com.googlecode.tesseract.android.TessBaseAPI
 import com.googlecode.tesseract.android.TessBaseAPI.PageIteratorLevel
 import kotlin.math.max
+import kotlin.math.pow
 import java.io.File
 
 /** Word-level geometry returned in the coordinate space of the input bitmap. */
@@ -89,28 +86,62 @@ class OfflineRussianOcr(context: Context) : AutoCloseable {
         }
     }
 
-    /** Upscale small label text and improve grayscale contrast before Tesseract. */
+    /**
+     * Upscale small label text, normalize the grayscale range and gently lift
+     * underexposed frames before Tesseract. This is local-only image processing.
+     * It cannot reconstruct letters hidden by clipped specular highlights.
+     */
     private fun prepareForRecognition(source: Bitmap, highContrast: Boolean): Bitmap {
         val scale = max(1f, minOf(2f, 2400f / max(source.width, source.height)))
         val width = (source.width * scale).toInt().coerceAtLeast(1)
         val height = (source.height * scale).toInt().coerceAtLeast(1)
-        val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val contrast = if (highContrast) 1.8f else 1.2f
-        val offset = if (highContrast) -72f else -20f
-        val matrix = ColorMatrix().apply {
-            setSaturation(0f)
-            postConcat(ColorMatrix(floatArrayOf(
-                contrast, 0f, 0f, 0f, offset,
-                0f, contrast, 0f, 0f, offset,
-                0f, 0f, contrast, 0f, offset,
-                0f, 0f, 0f, 1f, 0f
-            )))
+        val scaled = if (width == source.width && height == source.height) {
+            source
+        } else {
+            Bitmap.createScaledBitmap(source, width, height, true)
         }
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-            colorFilter = ColorMatrixColorFilter(matrix)
+        val pixels = IntArray(width * height)
+        scaled.getPixels(pixels, 0, width, 0, 0, width, height)
+        if (scaled !== source) scaled.recycle()
+
+        val histogram = IntArray(256)
+        val grayValues = IntArray(pixels.size)
+        for (i in pixels.indices) {
+            val color = pixels[i]
+            val gray = ((android.graphics.Color.red(color) * 299 +
+                android.graphics.Color.green(color) * 587 +
+                android.graphics.Color.blue(color) * 114) / 1000).coerceIn(0, 255)
+            grayValues[i] = gray
+            histogram[gray]++
         }
-        Canvas(output).drawBitmap(source, null, Rect(0, 0, width, height), paint)
-        return output
+
+        val total = grayValues.size
+        val lowPercentile = if (highContrast) 2 else 1
+        val highPercentile = if (highContrast) 98 else 99
+        fun percentile(percent: Int): Int {
+            val target = (total * percent / 100).coerceAtLeast(1)
+            var accumulated = 0
+            for (value in histogram.indices) {
+                accumulated += histogram[value]
+                if (accumulated >= target) return value
+            }
+            return 255
+        }
+        val low = percentile(lowPercentile)
+        val high = percentile(highPercentile).coerceAtLeast(low + 1)
+        val median = percentile(50)
+        // Lift dark frames modestly without turning every bright label into a white field.
+        val gamma = if (median < 72) 0.68f else if (median < 112) 0.82f else 1.0f
+        val range = (high - low).coerceAtLeast(1)
+        for (i in pixels.indices) {
+            val normalized = ((grayValues[i] - low).toFloat() / range).coerceIn(0f, 1f)
+            val corrected = (normalized.toDouble().pow(gamma.toDouble()) * 255f)
+                .toInt().coerceIn(0, 255)
+            pixels[i] = android.graphics.Color.rgb(corrected, corrected, corrected)
+        }
+        return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+            it.setPixels(pixels, 0, width, 0, 0, width, height)
+        }
     }
 
     private fun ensureInitialized(): Boolean {
