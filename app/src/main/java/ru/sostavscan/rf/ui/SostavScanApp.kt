@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
@@ -292,7 +293,12 @@ fun SostavScanApp() {
 
     if (showResults) {
         ModalBottomSheet(onDismissRequest = { showResults = false }, containerColor = Color(0xFF11161B)) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.9f)
+                    .padding(horizontal = 18.dp)
+            ) {
                 val verdict = when {
                     found.any { it.match.status == MatchStatus.AVOID } -> "Нежелательные компоненты / Нарушен профиль"
                     found.any { it.match.status == MatchStatus.CAUTION } -> "Есть замечания"
@@ -328,9 +334,25 @@ fun SostavScanApp() {
                 }
                 Text(if (found.isEmpty()) "Компоненты из базы не найдены" else "Найдено ${found.size} компонентов", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
-                if (found.isEmpty()) Text("Проверьте фокус, освещение или выберите снимок этикетки из галереи.", color = Color(0xFFA8B2BC))
-                found.forEach { item -> ResultRow(item.match) { selectedAdditive = item.match.additive } }
-                Spacer(Modifier.height(32.dp))
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    if (found.isEmpty()) {
+                        item {
+                            Text(
+                                "Проверьте фокус, освещение или выберите снимок этикетки из галереи.",
+                                color = Color(0xFFA8B2BC),
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+                    } else {
+                        items(found) { item ->
+                            ResultRow(item.match) { selectedAdditive = item.match.additive }
+                        }
+                    }
+                    item { Spacer(Modifier.height(24.dp)) }
+                }
             }
         }
     }
