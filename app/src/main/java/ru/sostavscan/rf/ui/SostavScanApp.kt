@@ -108,6 +108,7 @@ import ru.sostavscan.rf.data.ScanHistoryEntry
 import ru.sostavscan.rf.data.ProductCatalogRepository
 import ru.sostavscan.rf.data.BarcodeIndexRepository
 import ru.sostavscan.rf.data.BarcodeIndexEntry
+import ru.sostavscan.rf.data.OfflineDatabaseDownloadRepository
 import ru.sostavscan.rf.data.ProductRecord
 import ru.sostavscan.rf.data.Gtin
 import java.text.SimpleDateFormat
@@ -115,6 +116,7 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
@@ -795,9 +797,16 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: Ba
     }
     var indexEntry by remember { mutableStateOf<BarcodeIndexEntry?>(null) }
     var indexLookupCompleteFor by remember { mutableStateOf("") }
+    val downloader = remember { OfflineDatabaseDownloadRepository(LocalContext.current) }
+    val downloadScope = rememberCoroutineScope()
+    var databaseInstalled by remember { mutableStateOf(downloader.isInstalled()) }
+    var downloadRunning by remember { mutableStateOf(false) }
+    var downloadedRows by remember { mutableStateOf(0L) }
+    var databaseRevision by remember { mutableStateOf(0) }
+    var downloadError by remember { mutableStateOf<String?>(null) }
     val knownCount = remember(catalog) { catalog.all().size }
 
-    LaunchedEffect(searchedCode, barcodeIndex) {
+    LaunchedEffect(searchedCode, barcodeIndex, databaseRevision) {
         indexEntry = null
         indexLookupCompleteFor = ""
         if (searchedCode.isNotBlank()) {
@@ -809,7 +818,54 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: Ba
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Text("Поиск товара по штрихкоду", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("Поиск выполняется только в локальной базе приложения. Интернет-поиск отключён.", color = Color(0xFFA8B2BC))
+        Text("Скачанный каталог хранится на устройстве. После загрузки поиск работает без интернета.", color = Color(0xFFA8B2BC))
+        Spacer(Modifier.height(10.dp))
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF11161B)), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp)) {
+                Text("Дополнительная база штрихкодов", fontWeight = FontWeight.Bold)
+                Text(
+                    if (databaseInstalled) "Каталог установлен на устройстве. Названия и бренды из Open Food Facts не проверены по упаковке."
+                    else "База загружается по запросу и устанавливается автоматически. Состав и пищевая ценность в этом каталоге не гарантируются.",
+                    color = Color(0xFFA8B2BC),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                if (downloadRunning) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("Обработка выгрузки: $downloadedRows строк", color = Color(0xFFA8B2BC))
+                }
+                downloadError?.let {
+                    Text(it, color = Color(0xFFFF8A80), style = MaterialTheme.typography.bodySmall)
+                }
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = {
+                        downloadError = null
+                        downloadedRows = 0L
+                        downloadRunning = true
+                        downloadScope.launch {
+                            runCatching {
+                                downloader.downloadAndInstall { rows -> downloadedRows = rows }
+                            }.onSuccess {
+                                databaseInstalled = true
+                                databaseRevision++
+                            }.onFailure { error ->
+                                downloadError = error.message ?: "Не удалось загрузить базу. Проверьте подключение и повторите."
+                            }
+                            downloadRunning = false
+                        }
+                    },
+                    enabled = !downloadRunning,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (downloadRunning) "Загрузка и установка…" else if (databaseInstalled) "Обновить базу" else "Скачать базу")
+                }
+                Text(
+                    "Источник: Open Food Facts · ODbL / DbCL. Загрузка требует интернета и свободного места; после установки интернет для поиска не нужен.",
+                    color = Color(0xFF8F9AA4),
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+        }
         Spacer(Modifier.height(14.dp))
         Text("Сканирование камерой", fontWeight = FontWeight.SemiBold)
         Box(Modifier.fillMaxWidth().height(230.dp).background(Color(0xFF11161B), RoundedCornerShape(18.dp))) {
