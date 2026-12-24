@@ -8,6 +8,7 @@ import android.graphics.ImageFormat
 import android.graphics.Matrix
 import java.io.ByteArrayOutputStream
 import android.os.SystemClock
+import android.util.Size
 import android.annotation.SuppressLint
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
@@ -111,7 +112,7 @@ fun CameraScanner(
                 factory = { ctx ->
                     PreviewView(ctx).also { view ->
                         view.scaleType = PreviewView.ScaleType.FILL_CENTER
-                        view.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                        view.implementationMode = PreviewView.ImplementationMode.PERFORMANCE
                         previewView = view
                         onPreviewReady(view)
                     }
@@ -132,16 +133,20 @@ fun CameraScanner(
                         cameraProviderRef.set(provider)
                         provider.unbindAll()
                         val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
+                        @Suppress("DEPRECATION")
                         val analysis = ImageAnalysis.Builder()
+                            .setTargetResolution(Size(1280, 720))
                             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                             .build()
+                        // OCR is expensive: do not run it on every preview frame.
+                        // The live preview remains smooth while analysis is deliberately sampled.
                         var lastFrameAt = 0L
                         analysis.setAnalyzer(executor) { proxy ->
                             if (disposed.get() || paused.get()) {
                                 proxy.close()
                             } else {
                                 val now = SystemClock.elapsedRealtime()
-                                if (now - lastFrameAt < 450L) {
+                                if (now - lastFrameAt < 1_200L) {
                                     proxy.close()
                                 } else {
                                     lastFrameAt = now
