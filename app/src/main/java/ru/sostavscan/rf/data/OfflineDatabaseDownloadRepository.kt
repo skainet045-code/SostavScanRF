@@ -40,6 +40,7 @@ class OfflineDatabaseDownloadRepository(context: Context) {
         val temporary = File(parent, "off_barcode_index.sqlite.download")
         temporary.delete()
         var inserted = 0L
+        val coroutineContext = currentCoroutineContext()
         try {
             connection.connect()
             check(connection.responseCode in 200..299) {
@@ -79,7 +80,7 @@ class OfflineDatabaseDownloadRepository(context: Context) {
                         reader.forEachLine { line ->
                             rows++
                             if (rows % 10_000L == 0L) {
-                                currentCoroutineContext().ensureActive()
+                                coroutineContext.ensureActive()
                                 onProgress(rows)
                             }
                             val fields = parseTsv(line)
