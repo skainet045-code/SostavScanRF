@@ -46,9 +46,9 @@ class OfflineDatabaseDownloadRepository(context: Context) {
             check(connection.responseCode in 200..299) {
                 "Сервер вернул HTTP ${connection.responseCode}"
             }
-            val database = SQLiteDatabase.openOrCreateDatabase(temporary, null)
+            val database = SQLiteDatabase.openOrCreateDatabase(temporary.absolutePath, null)
             try {
-                database.execSQL("PRAGMA journal_mode=OFF")
+                database.rawQuery("PRAGMA journal_mode=OFF", null).use { it.moveToFirst() }
                 database.execSQL("PRAGMA synchronous=OFF")
                 database.execSQL("CREATE TABLE barcode_index (gtin TEXT PRIMARY KEY, name TEXT NOT NULL, brand TEXT)")
                 database.execSQL("CREATE TABLE dataset_metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
@@ -79,7 +79,7 @@ class OfflineDatabaseDownloadRepository(context: Context) {
                         var rows = 0L
                         reader.forEachLine { line ->
                             rows++
-                            if (rows % 10_000L == 0L) {
+                            if (rows % 50_000L == 0L) {
                                 coroutineContext.ensureActive()
                                 onProgress(rows)
                             }
