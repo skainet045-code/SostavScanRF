@@ -790,6 +790,7 @@ internal fun exifOrientationMatrixValues(orientation: Int): FloatArray? = when (
 
 @Composable
 private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: BarcodeIndexRepository, hasCameraPermission: Boolean, onRequestPermission: () -> Unit) {
+    val context = LocalContext.current
     var barcode by rememberSaveable { mutableStateOf("") }
     var searchedCode by rememberSaveable { mutableStateOf("") }
     val normalized = Gtin.normalize(barcode)
@@ -798,7 +799,7 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: Ba
     }
     var indexEntry by remember { mutableStateOf<BarcodeIndexEntry?>(null) }
     var indexLookupCompleteFor by remember { mutableStateOf("") }
-    val downloader = remember { OfflineDatabaseDownloadRepository(LocalContext.current) }
+    val downloader = remember(context) { OfflineDatabaseDownloadRepository(context) }
     val downloadScope = rememberCoroutineScope()
     var databaseInstalled by remember { mutableStateOf(downloader.isInstalled()) }
     var downloadRunning by remember { mutableStateOf(false) }
@@ -845,7 +846,7 @@ private fun ProductLookupTab(catalog: ProductCatalogRepository, barcodeIndex: Ba
                         downloadRunning = true
                         downloadScope.launch {
                             runCatching {
-                                downloader.downloadAndInstall { rows -> downloadedRows = rows }
+                                downloader.downloadAndInstall { rows -> downloadScope.launch { downloadedRows = rows } }
                             }.onSuccess {
                                 databaseInstalled = true
                                 databaseRevision++
