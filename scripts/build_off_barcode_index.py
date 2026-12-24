@@ -13,6 +13,9 @@ import gzip
 import sqlite3
 from pathlib import Path
 from typing import Iterator
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from import_off_candidates import clean_text, valid_gtin
 
